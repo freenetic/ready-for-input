@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: Lint, Typecheck, Test, Build, E2E & Package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium & system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit & fixture tests
+        run: npm run test
+
+      - name: Build extension bundle
+        run: npm run build
+
+      - name: Run Playwright Chromium E2E suite
+        run: npm run test:e2e
+
+      - name: Package Chrome Web Store zip & verify artifact
+        run: |
+          npm run package
+          node -e "
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const releaseDir = path.resolve('release');
+            if (!fs.existsSync(releaseDir)) {
+              throw new Error('release/ directory was not created');
+            }
+            const zips = fs.readdirSync(releaseDir).filter((f) => /^just-start-typing-v.+\.zip$/.test(f));
+            if (zips.length === 0) {
+              throw new Error('No release/just-start-typing-v*.zip artifact found');
+            }
+            for (const z of zips) {
+              const stat = fs.statSync(path.join(releaseDir, z));
+              if (stat.size <= 0) {
+                throw new Error(z + ' is empty');
+              }
+              console.log('Verified package:', z, stat.size, 'bytes');
+            }
+          "
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore

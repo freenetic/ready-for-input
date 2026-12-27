@@ -1,0 +1,35 @@
+{
+  "name": "just-start-typing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Privacy-first Chromium MV3 extension that automatically focuses the primary search, filter, or AI prompt box on page load.",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/build.mjs",
+    "test:e2e": "playwright test",
+    "package": "node scripts/package.mjs",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "dependencies": {
+    "preact": "^10.26.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@playwright/test": "^1.51.0",
+    "@preact/preset-vite": "^2.9.2",
+    "@testing-library/preact": "^3.2.4",
+    "@types/chrome": "^0.0.312",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.22.0",
+    "globals": "^16.0.0",
+    "jsdom": "^26.0.0",
+    "jszip": "^3.10.1",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.9"
+  }
+}
