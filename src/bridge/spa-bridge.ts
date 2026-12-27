@@ -1,5 +1,5 @@
-const BRIDGE_INSTALLED_SYMBOL = Symbol.for('justStartTyping.spaBridgeInstalled');
-const NAV_EVENT_NAME = 'just-start-typing:nav';
+const BRIDGE_INSTALLED_SYMBOL = Symbol.for('readyForInput.spaBridgeInstalled');
+const NAV_EVENT_NAME = 'ready-for-input:nav';
 
 type WindowWithBridgeFlag = Window & {
   [BRIDGE_INSTALLED_SYMBOL]?: boolean;

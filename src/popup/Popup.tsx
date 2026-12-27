@@ -8,7 +8,7 @@ import {
   subscribeSettingsChanged,
 } from '../core/storage';
 import { createDefaultBundle } from '../core/storage/defaults';
-import type { JustStartTypingBundle } from '../core/storage/types';
+import type { ReadyForInputBundle } from '../core/storage/types';
 import {
   getAllCommands,
   openOptionsPage,
@@ -101,7 +101,7 @@ function makeRestrictedStatus(): FocusStatus {
 
 function reconcileStatusWithBundle(
   rawStatus: FocusStatus,
-  nextBundle: JustStartTypingBundle,
+  nextBundle: ReadyForInputBundle,
 ): FocusStatus {
   if (rawStatus.code === 'restricted_page' || !rawStatus.hostname) {
     return makeRestrictedStatus();
@@ -142,7 +142,7 @@ function reconcileStatusWithBundle(
 }
 
 export function Popup() {
-  const [bundle, setBundle] = useState<JustStartTypingBundle>(() =>
+  const [bundle, setBundle] = useState<ReadyForInputBundle>(() =>
     createDefaultBundle(),
   );
   const [targetTabId, setTargetTabId] = useState<number | null>(null);
@@ -195,7 +195,7 @@ export function Popup() {
 
       try {
         const tabStatus = await sendMessageToTab<FocusStatus>(resolvedTabId, {
-          type: 'jst:get-status',
+          type: 'rfi:get-status',
         });
 
         if (
@@ -216,7 +216,7 @@ export function Popup() {
         setStatus(makeRestrictedStatus());
       }
     } catch {
-      setErrorMessage('Could not load Just Start Typing settings.');
+      setErrorMessage('Could not load Ready for Input settings.');
       setReloadNeeded(false);
       setStatus(makeRestrictedStatus());
     } finally {
@@ -240,7 +240,7 @@ export function Popup() {
     try {
       const nextConfig = { ...bundle.config, enabled: nextEnabled };
       await saveConfig(nextConfig);
-      const nextBundle: JustStartTypingBundle = {
+      const nextBundle: ReadyForInputBundle = {
         ...bundle,
         config: nextConfig,
       };
@@ -256,12 +256,12 @@ export function Popup() {
           setStatus(reconcileStatusWithBundle(status, nextBundle));
         } else {
           await runtimeSendMessage({
-            type: 'jst:reset-tab-visit',
+            type: 'rfi:reset-tab-visit',
             tabId: targetTabId,
           }).catch(() => {});
           try {
             const refreshed = await sendMessageToTab<FocusStatus>(targetTabId, {
-              type: 'jst:refocus-now',
+              type: 'rfi:refocus-now',
               bypassInteractionGuard: false,
             });
             if (refreshed && refreshed.hostname) {
@@ -296,7 +296,7 @@ export function Popup() {
         hostname,
         nextPausedFlag,
       );
-      const nextBundle: JustStartTypingBundle = {
+      const nextBundle: ReadyForInputBundle = {
         ...bundle,
         paused: updatedPaused,
       };
@@ -311,12 +311,12 @@ export function Popup() {
         });
       } else if (targetTabId !== null && nextBundle.config.enabled) {
         await runtimeSendMessage({
-          type: 'jst:reset-tab-visit',
+          type: 'rfi:reset-tab-visit',
           tabId: targetTabId,
         }).catch(() => {});
         try {
           const refreshed = await sendMessageToTab<FocusStatus>(targetTabId, {
-            type: 'jst:refocus-now',
+            type: 'rfi:refocus-now',
             bypassInteractionGuard: false,
           });
           if (refreshed && refreshed.hostname) {
@@ -344,7 +344,7 @@ export function Popup() {
     setErrorMessage(null);
     setBusy(true);
     try {
-      await sendMessageToTab(targetTabId, { type: 'jst:start-picker' });
+      await sendMessageToTab(targetTabId, { type: 'rfi:start-picker' });
       if (!hasTabIdParam && typeof window !== 'undefined') {
         window.close();
       }
@@ -367,7 +367,7 @@ export function Popup() {
     try {
       const { overrides: updatedOverrides } =
         await removeHostOverride(hostname);
-      const nextBundle: JustStartTypingBundle = {
+      const nextBundle: ReadyForInputBundle = {
         ...bundle,
         overrides: updatedOverrides,
       };
@@ -379,7 +379,7 @@ export function Popup() {
             ok?: boolean;
             status?: FocusStatus;
           }>(targetTabId, {
-            type: 'jst:clear-override',
+            type: 'rfi:clear-override',
             hostname,
           });
           if (res?.status && res.status.hostname) {
@@ -415,20 +415,20 @@ export function Popup() {
       hasHostOverride(bundle.overrides.selectors, currentHost));
 
   return (
-    <div class="jst-popup">
-      <header class="jst-popup__header">
-        <div class="jst-popup__brand">
+    <div class="rfi-popup">
+      <header class="rfi-popup__header">
+        <div class="rfi-popup__brand">
           <BrandMark size={24} />
-          <h1 class="jst-popup__title">Just Start Typing</h1>
+          <h1 class="rfi-popup__title">Ready for Input</h1>
         </div>
-        <div class="jst-popup__header-toggle">
-          <span class="jst-popup__toggle-state" aria-hidden="true">
+        <div class="rfi-popup__header-toggle">
+          <span class="rfi-popup__toggle-state" aria-hidden="true">
             {bundle.config.enabled ? 'On' : 'Paused'}
           </span>
           <Switch
             checked={bundle.config.enabled}
             onChange={(next) => void handleGlobalToggle(next)}
-            label="Enable Just Start Typing globally"
+            label="Enable Ready for Input globally"
             hideLabelText
             disabled={busy}
           />
@@ -436,18 +436,18 @@ export function Popup() {
       </header>
 
       {errorMessage ? (
-        <div class="jst-popup__error" role="alert">
+        <div class="rfi-popup__error" role="alert">
           {errorMessage}
         </div>
       ) : null}
 
       <main>
         {loading ? (
-          <div class="jst-popup__card">
-            <p class="jst-popup__loading">Checking current page...</p>
+          <div class="rfi-popup__card">
+            <p class="rfi-popup__loading">Checking current page...</p>
           </div>
         ) : isRestricted ? (
-          <section class="jst-popup__card" aria-label="Current page status">
+          <section class="rfi-popup__card" aria-label="Current page status">
             <StatusBadge
               code="restricted_page"
               message={
@@ -456,38 +456,38 @@ export function Popup() {
                   : formatStatusMessage('restricted_page')
               }
             />
-            <p class="jst-popup__empty-title">
+            <p class="rfi-popup__empty-title">
               {reloadNeeded
-                ? 'Reload this page to use Just Start Typing'
+                ? 'Reload this page to use Ready for Input'
                 : 'Cannot focus on this page'}
             </p>
-            <p class="jst-popup__empty-body">
+            <p class="rfi-popup__empty-body">
               {reloadNeeded
-                ? 'This tab was opened before Just Start Typing was installed or updated. Reload the page so Just Start Typing can run here.'
+                ? 'This tab was opened before Ready for Input was installed or updated. Reload the page so Ready for Input can run here.'
                 : 'Browser system pages and extension galleries do not allow extensions to run. Open any regular website to auto-focus text boxes or customize settings.'}
             </p>
           </section>
         ) : (
-          <section class="jst-popup__card" aria-label="Current site controls">
-            <div class="jst-popup__site-top">
-              <div class="jst-popup__site-meta">
-                <span class="jst-popup__site-kicker">Current site</span>
-                <p class="jst-popup__hostname">{currentHost}</p>
+          <section class="rfi-popup__card" aria-label="Current site controls">
+            <div class="rfi-popup__site-top">
+              <div class="rfi-popup__site-meta">
+                <span class="rfi-popup__site-kicker">Current site</span>
+                <p class="rfi-popup__hostname">{currentHost}</p>
               </div>
               {hasOverride ? (
-                <span class="jst-popup__pinned-tag">Pinned box</span>
+                <span class="rfi-popup__pinned-tag">Pinned box</span>
               ) : null}
             </div>
 
             <StatusBadge code={status.code} message={status.message} />
 
-            <div class="jst-popup__site-actions">
+            <div class="rfi-popup__site-actions">
               <button
                 type="button"
                 class={
                   isSitePaused
-                    ? 'jst-btn jst-btn--primary jst-popup__btn-full'
-                    : 'jst-btn jst-btn--secondary jst-popup__btn-full'
+                    ? 'rfi-btn rfi-btn--primary rfi-popup__btn-full'
+                    : 'rfi-btn rfi-btn--secondary rfi-popup__btn-full'
                 }
                 disabled={busy}
                 onClick={() => void handleToggleSitePause()}
@@ -497,7 +497,7 @@ export function Popup() {
 
               <button
                 type="button"
-                class="jst-btn jst-btn--subtle jst-popup__btn-full"
+                class="rfi-btn rfi-btn--subtle rfi-popup__btn-full"
                 disabled={busy}
                 onClick={() => void handleStartPicker()}
               >
@@ -507,7 +507,7 @@ export function Popup() {
               {hasOverride ? (
                 <button
                   type="button"
-                  class="jst-btn jst-btn--danger-outline jst-popup__btn-full"
+                  class="rfi-btn rfi-btn--danger-outline rfi-popup__btn-full"
                   disabled={busy}
                   onClick={() => void handleClearOverride()}
                 >
@@ -519,14 +519,14 @@ export function Popup() {
         )}
       </main>
 
-      <footer class="jst-popup__footer">
-        <span class="jst-popup__shortcut">
+      <footer class="rfi-popup__footer">
+        <span class="rfi-popup__shortcut">
           <span>Refocus:</span>
-          <kbd class="jst-popup__kbd">{shortcut}</kbd>
+          <kbd class="rfi-popup__kbd">{shortcut}</kbd>
         </span>
         <button
           type="button"
-          class="jst-btn jst-btn--link"
+          class="rfi-btn rfi-btn--link"
           onClick={handleOpenSettings}
         >
           Settings

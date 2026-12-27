@@ -10,8 +10,8 @@ import type {
   FocusFrequency,
   OverridesStore,
   PausedSitesStore,
-  JustStartTypingBundle,
-  JustStartTypingConfig,
+  ReadyForInputBundle,
+  ReadyForInputConfig,
   TargetCategory,
 } from './types';
 
@@ -133,7 +133,7 @@ export function normalizeHostname(input: string): string | null {
   return normalized;
 }
 
-export function migrateConfig(raw: unknown): JustStartTypingConfig {
+export function migrateConfig(raw: unknown): ReadyForInputConfig {
   const defaults = createDefaultConfig();
   if (!isPlainObject(raw)) {
     return defaults;
@@ -247,7 +247,7 @@ export function migrateOverrides(raw: unknown): OverridesStore {
   };
 }
 
-export function migrateSettings(raw: unknown): JustStartTypingBundle {
+export function migrateSettings(raw: unknown): ReadyForInputBundle {
   if (!isPlainObject(raw)) {
     return {
       config: createDefaultConfig(),

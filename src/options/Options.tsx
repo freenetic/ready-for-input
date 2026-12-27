@@ -17,8 +17,8 @@ import {
 import { createDefaultBundle } from '../core/storage/defaults';
 import type {
   FocusFrequency,
-  JustStartTypingBundle,
-  JustStartTypingConfig,
+  ReadyForInputBundle,
+  ReadyForInputConfig,
   StorageBackendStatus,
 } from '../core/storage/types';
 import { BrandMark, Switch } from '../ui/components';
@@ -61,7 +61,7 @@ function clampNumber(value: number, min: number, max: number): number {
 
 function formatBackupFilename(): string {
   const isoDate = new Date().toISOString().slice(0, 10);
-  return `just-start-typing-backup-${isoDate}.json`;
+  return `ready-for-input-backup-${isoDate}.json`;
 }
 
 async function readFileAsText(file: File): Promise<string> {
@@ -81,7 +81,7 @@ async function readFileAsText(file: File): Promise<string> {
 }
 
 export function Options() {
-  const [bundle, setBundle] = useState<JustStartTypingBundle>(() =>
+  const [bundle, setBundle] = useState<ReadyForInputBundle>(() =>
     createDefaultBundle(),
   );
   const [storageStatus, setStorageStatus] = useState<StorageBackendStatus>({
@@ -274,9 +274,9 @@ export function Options() {
     }
   };
 
-  const updateConfig = async (patch: Partial<JustStartTypingConfig>) => {
+  const updateConfig = async (patch: Partial<ReadyForInputConfig>) => {
     setBehaviorError(null);
-    const nextConfig: JustStartTypingConfig = {
+    const nextConfig: ReadyForInputConfig = {
       ...bundle.config,
       ...patch,
     };
@@ -386,13 +386,13 @@ export function Options() {
   };
 
   return (
-    <div class="jst-options">
-      <header class="jst-options__header">
-        <div class="jst-options__brand">
+    <div class="rfi-options">
+      <header class="rfi-options__header">
+        <div class="rfi-options__brand">
           <BrandMark size={32} />
           <div>
-            <h1 class="jst-options__title">Just Start Typing Settings</h1>
-            <p class="jst-options__subtitle">
+            <h1 class="rfi-options__title">Ready for Input Settings</h1>
+            <p class="rfi-options__subtitle">
               Manage paused sites, custom pinned boxes, and focus behavior.
             </p>
           </div>
@@ -400,46 +400,46 @@ export function Options() {
         <Switch
           checked={bundle.config.enabled}
           onChange={(next) => void updateConfig({ enabled: next })}
-          label="Enable Just Start Typing"
+          label="Enable Ready for Input"
         />
       </header>
 
-      <main class="jst-options__main">
+      <main class="rfi-options__main">
         {storageStatus.backend === 'local' ? (
-          <div class="jst-options__banner" role="status">
+          <div class="rfi-options__banner" role="status">
             Synced storage is full or unavailable, so your settings are saved on
             this device.
           </div>
         ) : null}
 
         {loading ? (
-          <section class="jst-options__section" aria-label="Loading settings">
-            <p class="jst-options__section-desc">Loading your settings...</p>
+          <section class="rfi-options__section" aria-label="Loading settings">
+            <p class="rfi-options__section-desc">Loading your settings...</p>
           </section>
         ) : (
           <>
             <section
-              class="jst-options__section"
-              aria-labelledby="jst-paused-heading"
+              class="rfi-options__section"
+              aria-labelledby="rfi-paused-heading"
             >
-              <div class="jst-options__section-head">
-                <h2 id="jst-paused-heading" class="jst-options__section-title">
+              <div class="rfi-options__section-head">
+                <h2 id="rfi-paused-heading" class="rfi-options__section-title">
                   Paused Sites
                 </h2>
-                <p class="jst-options__section-desc">
-                  Just Start Typing will not move focus automatically on these websites.
+                <p class="rfi-options__section-desc">
+                  Ready for Input will not move focus automatically on these websites.
                 </p>
               </div>
 
-              <div class="jst-options__toolbar">
+              <div class="rfi-options__toolbar">
                 <div>
-                  <label htmlFor="jst-paused-filter" class="jst-sr-only">
+                  <label htmlFor="rfi-paused-filter" class="rfi-sr-only">
                     Filter paused sites
                   </label>
                   <input
-                    id="jst-paused-filter"
+                    id="rfi-paused-filter"
                     type="search"
-                    class="jst-input"
+                    class="rfi-input"
                     placeholder="Filter paused sites..."
                     value={pausedSearch}
                     onInput={(e) =>
@@ -449,23 +449,23 @@ export function Options() {
                 </div>
 
                 <form
-                  class="jst-options__add-form"
+                  class="rfi-options__add-form"
                   onSubmit={(e) => void handleAddPausedSite(e)}
                   noValidate
                 >
-                  <div class="jst-options__add-field">
-                    <label htmlFor="jst-add-paused-input" class="jst-sr-only">
+                  <div class="rfi-options__add-field">
+                    <label htmlFor="rfi-add-paused-input" class="rfi-sr-only">
                       Website domain to pause
                     </label>
                     <input
-                      id="jst-add-paused-input"
+                      id="rfi-add-paused-input"
                       type="text"
-                      class="jst-input"
+                      class="rfi-input"
                       placeholder="example.com"
                       value={newPausedHost}
                       aria-invalid={pausedError ? 'true' : 'false'}
                       aria-describedby={
-                        pausedError ? 'jst-paused-error' : undefined
+                        pausedError ? 'rfi-paused-error' : undefined
                       }
                       onInput={(e) => {
                         setNewPausedHost(
@@ -475,7 +475,7 @@ export function Options() {
                       }}
                     />
                   </div>
-                  <button type="submit" class="jst-btn jst-btn--primary">
+                  <button type="submit" class="rfi-btn rfi-btn--primary">
                     Pause site
                   </button>
                 </form>
@@ -483,8 +483,8 @@ export function Options() {
 
               {pausedError ? (
                 <p
-                  id="jst-paused-error"
-                  class="jst-options__inline-error"
+                  id="rfi-paused-error"
+                  class="rfi-options__inline-error"
                   role="alert"
                 >
                   {pausedError}
@@ -492,22 +492,22 @@ export function Options() {
               ) : null}
 
               {bundle.paused.hosts.length === 0 ? (
-                <p class="jst-options__empty">
+                <p class="rfi-options__empty">
                   No paused sites yet. Add a website above or pause a site from
                   the toolbar popup.
                 </p>
               ) : filteredPausedHosts.length === 0 ? (
-                <p class="jst-options__empty">
+                <p class="rfi-options__empty">
                   No paused sites match "{pausedSearch.trim()}".
                 </p>
               ) : (
-                <ul class="jst-options__list">
+                <ul class="rfi-options__list">
                   {filteredPausedHosts.map((host) => (
-                    <li key={host} class="jst-options__list-item">
-                      <span class="jst-options__host">{host}</span>
+                    <li key={host} class="rfi-options__list-item">
+                      <span class="rfi-options__host">{host}</span>
                       <button
                         type="button"
-                        class="jst-btn jst-btn--secondary jst-btn--sm"
+                        class="rfi-btn rfi-btn--secondary rfi-btn--sm"
                         aria-label={`Resume on ${host}`}
                         onClick={() => void handleResumeSite(host)}
                       >
@@ -520,40 +520,40 @@ export function Options() {
             </section>
 
             <section
-              class="jst-options__section"
-              aria-labelledby="jst-overrides-heading"
+              class="rfi-options__section"
+              aria-labelledby="rfi-overrides-heading"
             >
-              <div class="jst-options__section-head">
-                <h2 id="jst-overrides-heading" class="jst-options__section-title">
+              <div class="rfi-options__section-head">
+                <h2 id="rfi-overrides-heading" class="rfi-options__section-title">
                   Custom Pinned Boxes
                 </h2>
-                <p class="jst-options__section-desc">
+                <p class="rfi-options__section-desc">
                   Pinned boxes take top priority on their matching website.
                 </p>
               </div>
 
               {overrideError ? (
-                <p class="jst-options__inline-error" role="alert">
+                <p class="rfi-options__inline-error" role="alert">
                   {overrideError}
                 </p>
               ) : null}
 
               {overrideEntries.length === 0 ? (
-                <p class="jst-options__empty">
-                  No custom pinned boxes saved yet. Open the Just Start Typing popup
+                <p class="rfi-options__empty">
+                  No custom pinned boxes saved yet. Open the Ready for Input popup
                   on any site and choose "Pick box on this site" to pin an
                   input.
                 </p>
               ) : (
-                <ul class="jst-options__list">
+                <ul class="rfi-options__list">
                   {overrideEntries.map(([host, selector]) => {
                     const isEditing = editingHost === host;
                     return (
-                      <li key={host} class="jst-options__override-item">
-                        <div class="jst-options__override-top">
-                          <span class="jst-options__host">{host}</span>
+                      <li key={host} class="rfi-options__override-item">
+                        <div class="rfi-options__override-top">
+                          <span class="rfi-options__host">{host}</span>
                           {!isEditing ? (
-                            <div class="jst-options__override-actions">
+                            <div class="rfi-options__override-actions">
                               <button
                                 ref={(el) => {
                                   if (el) {
@@ -563,7 +563,7 @@ export function Options() {
                                   }
                                 }}
                                 type="button"
-                                class="jst-btn jst-btn--secondary jst-btn--sm"
+                                class="rfi-btn rfi-btn--secondary rfi-btn--sm"
                                 aria-label={`Edit pinned box for ${host}`}
                                 onClick={() =>
                                   startEditingOverride(host, selector)
@@ -573,7 +573,7 @@ export function Options() {
                               </button>
                               <button
                                 type="button"
-                                class="jst-btn jst-btn--danger-outline jst-btn--sm"
+                                class="rfi-btn rfi-btn--danger-outline rfi-btn--sm"
                                 aria-label={`Remove pinned box for ${host}`}
                                 onClick={() => void handleRemoveOverride(host)}
                               >
@@ -584,23 +584,23 @@ export function Options() {
                         </div>
 
                         {isEditing ? (
-                          <div class="jst-options__edit-box">
+                          <div class="rfi-options__edit-box">
                             <label
-                              htmlFor={`jst-edit-selector-${host}`}
-                              class="jst-sr-only"
+                              htmlFor={`rfi-edit-selector-${host}`}
+                              class="rfi-sr-only"
                             >
                               Selector for {host}
                             </label>
                             <input
                               ref={editInputRef}
-                              id={`jst-edit-selector-${host}`}
+                              id={`rfi-edit-selector-${host}`}
                               type="text"
-                              class="jst-input jst-input--mono"
+                              class="rfi-input rfi-input--mono"
                               value={editingSelector}
                               aria-invalid={editingError ? 'true' : 'false'}
                               aria-describedby={
                                 editingError
-                                  ? `jst-edit-error-${host}`
+                                  ? `rfi-edit-error-${host}`
                                   : undefined
                               }
                               onInput={(e) =>
@@ -611,24 +611,24 @@ export function Options() {
                             />
                             {editingError ? (
                               <p
-                                id={`jst-edit-error-${host}`}
-                                class="jst-options__inline-error"
+                                id={`rfi-edit-error-${host}`}
+                                class="rfi-options__inline-error"
                                 role="alert"
                               >
                                 {editingError}
                               </p>
                             ) : null}
-                            <div class="jst-options__edit-actions">
+                            <div class="rfi-options__edit-actions">
                               <button
                                 type="button"
-                                class="jst-btn jst-btn--primary jst-btn--sm"
+                                class="rfi-btn rfi-btn--primary rfi-btn--sm"
                                 onClick={() => void handleSaveOverride(host)}
                               >
                                 Save
                               </button>
                               <button
                                 type="button"
-                                class="jst-btn jst-btn--secondary jst-btn--sm"
+                                class="rfi-btn rfi-btn--secondary rfi-btn--sm"
                                 onClick={cancelEditingOverride}
                               >
                                 Cancel
@@ -636,7 +636,7 @@ export function Options() {
                             </div>
                           </div>
                         ) : (
-                          <code class="jst-options__code">{selector}</code>
+                          <code class="rfi-options__code">{selector}</code>
                         )}
                       </li>
                     );
@@ -646,51 +646,51 @@ export function Options() {
             </section>
 
             <section
-              class="jst-options__section"
-              aria-labelledby="jst-behavior-heading"
+              class="rfi-options__section"
+              aria-labelledby="rfi-behavior-heading"
             >
-              <div class="jst-options__section-head">
-                <h2 id="jst-behavior-heading" class="jst-options__section-title">
+              <div class="rfi-options__section-head">
+                <h2 id="rfi-behavior-heading" class="rfi-options__section-title">
                   Behavior Settings
                 </h2>
-                <p class="jst-options__section-desc">
-                  Fine-tune how Just Start Typing waits for pages and shows focus.
+                <p class="rfi-options__section-desc">
+                  Fine-tune how Ready for Input waits for pages and shows focus.
                 </p>
               </div>
 
               {behaviorError ? (
-                <p class="jst-options__inline-error" role="alert">
+                <p class="rfi-options__inline-error" role="alert">
                   {behaviorError}
                 </p>
               ) : null}
 
-              <div class="jst-options__settings-list">
-                <fieldset class="jst-options__radio-group">
-                  <legend class="jst-options__field-label">
+              <div class="rfi-options__settings-list">
+                <fieldset class="rfi-options__radio-group">
+                  <legend class="rfi-options__field-label">
                     When to auto-focus
                   </legend>
-                  <p class="jst-options__field-desc">
-                    Choose whether Just Start Typing focuses once per website,
+                  <p class="rfi-options__field-desc">
+                    Choose whether Ready for Input focuses once per website,
                     once per tab, or on every page load.
                   </p>
-                  <div class="jst-options__radio-list">
+                  <div class="rfi-options__radio-list">
                     {FOCUS_FREQUENCY_OPTIONS.map((opt) => (
-                      <label key={opt.value} class="jst-options__radio-card">
+                      <label key={opt.value} class="rfi-options__radio-card">
                         <input
                           type="radio"
-                          name="jst-focus-frequency"
-                          class="jst-options__radio-input"
+                          name="rfi-focus-frequency"
+                          class="rfi-options__radio-input"
                           value={opt.value}
                           checked={bundle.config.focusFrequency === opt.value}
                           onChange={() =>
                             void updateConfig({ focusFrequency: opt.value })
                           }
                         />
-                        <span class="jst-options__radio-copy">
-                          <span class="jst-options__radio-title">
+                        <span class="rfi-options__radio-copy">
+                          <span class="rfi-options__radio-title">
                             {opt.title}
                           </span>
-                          <span class="jst-options__radio-desc">
+                          <span class="rfi-options__radio-desc">
                             {opt.description}
                           </span>
                         </span>
@@ -699,26 +699,26 @@ export function Options() {
                   </div>
                 </fieldset>
 
-                <hr class="jst-options__divider" />
+                <hr class="rfi-options__divider" />
 
-                <div class="jst-options__range-group">
-                  <div class="jst-options__range-head">
+                <div class="rfi-options__range-group">
+                  <div class="rfi-options__range-head">
                     <label
-                      htmlFor="jst-hydration-number"
-                      class="jst-options__field-label"
+                      htmlFor="rfi-hydration-number"
+                      class="rfi-options__field-label"
                     >
                       Wait for dynamic pages
                     </label>
                   </div>
-                  <p class="jst-options__field-desc">
+                  <p class="rfi-options__field-desc">
                     How long to watch for search boxes that appear shortly after
                     a page loads.
                   </p>
-                  <div class="jst-options__range-controls">
+                  <div class="rfi-options__range-controls">
                     <input
-                      id="jst-hydration-range"
+                      id="rfi-hydration-range"
                       type="range"
-                      class="jst-options__slider"
+                      class="rfi-options__slider"
                       min={HYDRATION_MIN}
                       max={HYDRATION_MAX}
                       step={100}
@@ -744,11 +744,11 @@ export function Options() {
                         void updateConfig({ hydrationTimeoutMs: val });
                       }}
                     />
-                    <div class="jst-options__number-wrap">
+                    <div class="rfi-options__number-wrap">
                       <input
-                        id="jst-hydration-number"
+                        id="rfi-hydration-number"
                         type="number"
-                        class="jst-input jst-options__number-input"
+                        class="rfi-input rfi-options__number-input"
                         min={HYDRATION_MIN}
                         max={HYDRATION_MAX}
                         step={100}
@@ -767,31 +767,31 @@ export function Options() {
                           void updateConfig({ hydrationTimeoutMs: clamped });
                         }}
                       />
-                      <span class="jst-options__unit">ms</span>
+                      <span class="rfi-options__unit">ms</span>
                     </div>
                   </div>
                 </div>
 
-                <hr class="jst-options__divider" />
+                <hr class="rfi-options__divider" />
 
-                <div class="jst-options__range-group">
-                  <div class="jst-options__range-head">
+                <div class="rfi-options__range-group">
+                  <div class="rfi-options__range-head">
                     <label
-                      htmlFor="jst-settle-number"
-                      class="jst-options__field-label"
+                      htmlFor="rfi-settle-number"
+                      class="rfi-options__field-label"
                     >
                       Delay before focusing
                     </label>
                   </div>
-                  <p class="jst-options__field-desc">
+                  <p class="rfi-options__field-desc">
                     Optional brief pause before placing focus once a box is
                     ready.
                   </p>
-                  <div class="jst-options__range-controls">
+                  <div class="rfi-options__range-controls">
                     <input
-                      id="jst-settle-range"
+                      id="rfi-settle-range"
                       type="range"
-                      class="jst-options__slider"
+                      class="rfi-options__slider"
                       min={SETTLE_MIN}
                       max={SETTLE_MAX}
                       step={50}
@@ -817,11 +817,11 @@ export function Options() {
                         void updateConfig({ settleDelayMs: val });
                       }}
                     />
-                    <div class="jst-options__number-wrap">
+                    <div class="rfi-options__number-wrap">
                       <input
-                        id="jst-settle-number"
+                        id="rfi-settle-number"
                         type="number"
-                        class="jst-input jst-options__number-input"
+                        class="rfi-input rfi-options__number-input"
                         min={SETTLE_MIN}
                         max={SETTLE_MAX}
                         step={50}
@@ -839,12 +839,12 @@ export function Options() {
                           void updateConfig({ settleDelayMs: clamped });
                         }}
                       />
-                      <span class="jst-options__unit">ms</span>
+                      <span class="rfi-options__unit">ms</span>
                     </div>
                   </div>
                 </div>
 
-                <hr class="jst-options__divider" />
+                <hr class="rfi-options__divider" />
 
                 <Switch
                   checked={bundle.config.spaRefocus}
@@ -854,7 +854,7 @@ export function Options() {
                   description="Applies when set to Every page load. Focuses the text box again when moving to a new page inside modern web apps."
                 />
 
-                <hr class="jst-options__divider" />
+                <hr class="rfi-options__divider" />
 
                 <Switch
                   checked={bundle.config.highlightRing}
@@ -862,10 +862,10 @@ export function Options() {
                     void updateConfig({ highlightRing: next })
                   }
                   label="Show subtle focus ring"
-                  description="Briefly highlight the box Just Start Typing focused so it is easy to spot."
+                  description="Briefly highlight the box Ready for Input focused so it is easy to spot."
                 />
 
-                <hr class="jst-options__divider" />
+                <hr class="rfi-options__divider" />
 
                 <Switch
                   checked={bundle.config.builtinExclusions}
@@ -879,35 +879,35 @@ export function Options() {
             </section>
 
             <section
-              class="jst-options__section"
-              aria-labelledby="jst-backup-heading"
+              class="rfi-options__section"
+              aria-labelledby="rfi-backup-heading"
             >
-              <div class="jst-options__section-head">
-                <h2 id="jst-backup-heading" class="jst-options__section-title">
+              <div class="rfi-options__section-head">
+                <h2 id="rfi-backup-heading" class="rfi-options__section-title">
                   Backup &amp; Reset
                 </h2>
-                <p class="jst-options__section-desc">
+                <p class="rfi-options__section-desc">
                   Export your settings to a backup file, restore a saved
                   backup, or start fresh.
                 </p>
               </div>
 
-              <div class="jst-options__backup-actions">
+              <div class="rfi-options__backup-actions">
                 <button
                   type="button"
-                  class="jst-btn jst-btn--secondary"
+                  class="rfi-btn rfi-btn--secondary"
                   onClick={handleExport}
                 >
                   Export settings
                 </button>
 
-                <label class="jst-btn jst-btn--secondary jst-options__file-label">
+                <label class="rfi-btn rfi-btn--secondary rfi-options__file-label">
                   <span>Import settings</span>
                   <input
                     ref={importInputRef}
                     type="file"
                     accept=".json,application/json"
-                    class="jst-options__file-input"
+                    class="rfi-options__file-input"
                     aria-label="Import settings"
                     onChange={(e) => void handleImportFile(e)}
                   />
@@ -917,7 +917,7 @@ export function Options() {
                   <button
                     ref={resetTriggerBtnRef}
                     type="button"
-                    class="jst-btn jst-btn--danger-outline"
+                    class="rfi-btn rfi-btn--danger-outline"
                     onClick={() => {
                       setBackupFeedback(null);
                       setConfirmingReset(true);
@@ -929,15 +929,15 @@ export function Options() {
               </div>
 
               {confirmingReset ? (
-                <div class="jst-options__confirm-box" role="alert">
+                <div class="rfi-options__confirm-box" role="alert">
                   <span>
                     Reset all preferences, paused sites, and pinned boxes back
                     to defaults?
                   </span>
-                  <div class="jst-options__confirm-actions">
+                  <div class="rfi-options__confirm-actions">
                     <button
                       type="button"
-                      class="jst-btn jst-btn--danger jst-btn--sm"
+                      class="rfi-btn rfi-btn--danger rfi-btn--sm"
                       onClick={() => void handleConfirmReset()}
                     >
                       Confirm reset
@@ -945,7 +945,7 @@ export function Options() {
                     <button
                       ref={resetCancelBtnRef}
                       type="button"
-                      class="jst-btn jst-btn--secondary jst-btn--sm"
+                      class="rfi-btn rfi-btn--secondary rfi-btn--sm"
                       onClick={() => setConfirmingReset(false)}
                     >
                       Cancel
@@ -956,7 +956,7 @@ export function Options() {
 
               {backupFeedback ? (
                 <p
-                  class={`jst-options__status-msg jst-options__status-msg--${backupFeedback.tone}`}
+                  class={`rfi-options__status-msg rfi-options__status-msg--${backupFeedback.tone}`}
                   role={backupFeedback.tone === 'error' ? 'alert' : 'status'}
                 >
                   {backupFeedback.text}

@@ -86,7 +86,7 @@ async function runPackage() {
   }
 
   mkdirSync(RELEASE_DIR, { recursive: true });
-  const zipName = `just-start-typing-v${manifest.version}.zip`;
+  const zipName = `ready-for-input-v${manifest.version}.zip`;
   const zipPath = resolve(RELEASE_DIR, zipName);
   const buffer = await zip.generateAsync({
     type: 'nodebuffer',

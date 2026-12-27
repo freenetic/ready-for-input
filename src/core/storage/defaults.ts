@@ -1,15 +1,15 @@
 import type {
   OverridesStore,
   PausedSitesStore,
-  JustStartTypingBundle,
-  JustStartTypingConfig,
+  ReadyForInputBundle,
+  ReadyForInputConfig,
 } from './types';
 
-export const KEY_CONFIG = 'jst_config_v1';
-export const KEY_PAUSED = 'jst_paused_v1';
-export const KEY_OVERRIDES = 'jst_overrides_v1';
-export const KEY_STORAGE_BACKEND = 'jst_storage_backend_v1';
-export const KEY_TAB_VISITS = 'jst_tab_visits_v1';
+export const KEY_CONFIG = 'rfi_config_v1';
+export const KEY_PAUSED = 'rfi_paused_v1';
+export const KEY_OVERRIDES = 'rfi_overrides_v1';
+export const KEY_STORAGE_BACKEND = 'rfi_storage_backend_v1';
+export const KEY_TAB_VISITS = 'rfi_tab_visits_v1';
 
 export const SYNC_ITEM_QUOTA_BYTES = 8192;
 export const SAFE_ITEM_BYTES = 7600;
@@ -22,8 +22,8 @@ export const ALL_FOCUS_FREQUENCIES = [
   'every_page',
 ] as const;
 
-export const DEFAULT_CONFIG: Readonly<JustStartTypingConfig> =
-  Object.freeze<JustStartTypingConfig>({
+export const DEFAULT_CONFIG: Readonly<ReadyForInputConfig> =
+  Object.freeze<ReadyForInputConfig>({
     schemaVersion: 1,
     enabled: true,
     siteMode: 'blocklist',
@@ -48,7 +48,7 @@ export const DEFAULT_OVERRIDES: Readonly<OverridesStore> =
     selectors: {},
   });
 
-export function createDefaultConfig(): JustStartTypingConfig {
+export function createDefaultConfig(): ReadyForInputConfig {
   return {
     ...DEFAULT_CONFIG,
     targetCategories: [...DEFAULT_CONFIG.targetCategories],
@@ -69,7 +69,7 @@ export function createDefaultOverrides(): OverridesStore {
   };
 }
 
-export function createDefaultBundle(): JustStartTypingBundle {
+export function createDefaultBundle(): ReadyForInputBundle {
   return {
     config: createDefaultConfig(),
     paused: createDefaultPaused(),

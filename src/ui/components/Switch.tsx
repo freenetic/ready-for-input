@@ -29,7 +29,7 @@ export function Switch({
       id={switchId}
       type="button"
       role="switch"
-      class="jst-switch"
+      class="rfi-switch"
       aria-checked={checked}
       aria-labelledby={hideLabelText ? undefined : labelId}
       aria-label={hideLabelText ? label : undefined}
@@ -41,7 +41,7 @@ export function Switch({
         }
       }}
     >
-      <span class="jst-switch-thumb" aria-hidden="true" />
+      <span class="rfi-switch-thumb" aria-hidden="true" />
     </button>
   );
 
@@ -51,14 +51,14 @@ export function Switch({
 
   return (
     <div
-      class={disabled ? 'jst-switch-row jst-switch-row--disabled' : 'jst-switch-row'}
+      class={disabled ? 'rfi-switch-row rfi-switch-row--disabled' : 'rfi-switch-row'}
     >
-      <div class="jst-switch-copy">
-        <span id={labelId} class="jst-switch-label">
+      <div class="rfi-switch-copy">
+        <span id={labelId} class="rfi-switch-label">
           {label}
         </span>
         {description ? (
-          <span id={descId} class="jst-switch-desc">
+          <span id={descId} class="rfi-switch-desc">
             {description}
           </span>
         ) : null}

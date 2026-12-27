@@ -10,7 +10,7 @@ const HIGHLIGHT_STYLES = `
   pointer-events: none;
 }
 
-.jst-ring {
+.rfi-ring {
   position: fixed;
   box-sizing: border-box;
   pointer-events: none;
@@ -20,11 +20,11 @@ const HIGHLIGHT_STYLES = `
     0 4px 14px rgba(79, 70, 229, 0.16);
   opacity: 0;
   transform-origin: center;
-  animation: jst-focus-pulse 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: rfi-focus-pulse 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-color-scheme: dark) {
-  .jst-ring {
+  .rfi-ring {
     border-color: #818cf8;
     box-shadow:
       0 0 0 3px rgba(129, 140, 248, 0.28),
@@ -32,7 +32,7 @@ const HIGHLIGHT_STYLES = `
   }
 }
 
-@keyframes jst-focus-pulse {
+@keyframes rfi-focus-pulse {
   0% {
     opacity: 0;
     transform: scale(0.985);
@@ -52,11 +52,11 @@ const HIGHLIGHT_STYLES = `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jst-ring {
-    animation: jst-focus-fade 600ms ease-out forwards;
+  .rfi-ring {
+    animation: rfi-focus-fade 600ms ease-out forwards;
   }
 
-  @keyframes jst-focus-fade {
+  @keyframes rfi-focus-fade {
     0% {
       opacity: 0.95;
     }
@@ -97,7 +97,7 @@ export function showFocusHighlight(
   }
 
   const host = doc.createElement('div');
-  host.setAttribute('data-jst-highlight', 'true');
+  host.setAttribute('data-rfi-highlight', 'true');
   host.setAttribute('aria-hidden', 'true');
 
   if (typeof host.attachShadow !== 'function') {
@@ -111,7 +111,7 @@ export function showFocusHighlight(
   shadow.appendChild(styleEl);
 
   const ringEl = doc.createElement('div');
-  ringEl.className = 'jst-ring';
+  ringEl.className = 'rfi-ring';
 
   const vw = win.innerWidth || doc.documentElement.clientWidth || 1280;
   const vh = win.innerHeight || doc.documentElement.clientHeight || 800;

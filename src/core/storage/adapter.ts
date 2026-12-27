@@ -24,8 +24,8 @@ import type {
   FallbackReason,
   OverridesStore,
   PausedSitesStore,
-  JustStartTypingBundle,
-  JustStartTypingConfig,
+  ReadyForInputBundle,
+  ReadyForInputConfig,
   StorageBackend,
   StorageBackendStatus,
 } from './types';
@@ -82,7 +82,7 @@ export async function getStorageBackendStatus(): Promise<StorageBackendStatus> {
 
 async function readBundleFromArea(
   area: 'sync' | 'local',
-): Promise<JustStartTypingBundle> {
+): Promise<ReadyForInputBundle> {
   if (!hasStorageArea(area)) {
     return createDefaultBundle();
   }
@@ -94,7 +94,7 @@ async function readBundleFromArea(
   };
 }
 
-async function loadAllSettingsInternal(): Promise<JustStartTypingBundle> {
+async function loadAllSettingsInternal(): Promise<ReadyForInputBundle> {
   const backend = await getActiveBackend();
 
   if (backend === 'local') {
@@ -109,11 +109,11 @@ async function loadAllSettingsInternal(): Promise<JustStartTypingBundle> {
   }
 }
 
-export async function loadAllSettings(): Promise<JustStartTypingBundle> {
+export async function loadAllSettings(): Promise<ReadyForInputBundle> {
   return loadAllSettingsInternal();
 }
 
-export async function loadConfig(): Promise<JustStartTypingConfig> {
+export async function loadConfig(): Promise<ReadyForInputConfig> {
   const bundle = await loadAllSettings();
   return bundle.config;
 }
@@ -130,7 +130,7 @@ export async function loadOverrides(): Promise<OverridesStore> {
 
 async function fallbackAllKeysToLocal(
   overrideKey: typeof KEY_CONFIG | typeof KEY_PAUSED | typeof KEY_OVERRIDES,
-  overrideValue: JustStartTypingConfig | PausedSitesStore | OverridesStore,
+  overrideValue: ReadyForInputConfig | PausedSitesStore | OverridesStore,
   reason: FallbackReason,
 ): Promise<StorageBackendStatus> {
   let existing = createDefaultBundle();
@@ -178,7 +178,7 @@ async function fallbackAllKeysToLocal(
 
 async function writeKeyInternal(
   key: typeof KEY_CONFIG | typeof KEY_PAUSED | typeof KEY_OVERRIDES,
-  value: JustStartTypingConfig | PausedSitesStore | OverridesStore,
+  value: ReadyForInputConfig | PausedSitesStore | OverridesStore,
 ): Promise<StorageBackendStatus> {
   const backend = await getActiveBackend();
 
@@ -215,13 +215,13 @@ async function writeKeyInternal(
 
 async function writeKey(
   key: typeof KEY_CONFIG | typeof KEY_PAUSED | typeof KEY_OVERRIDES,
-  value: JustStartTypingConfig | PausedSitesStore | OverridesStore,
+  value: ReadyForInputConfig | PausedSitesStore | OverridesStore,
 ): Promise<StorageBackendStatus> {
   return enqueueWrite(() => writeKeyInternal(key, value));
 }
 
 export async function saveConfig(
-  config: JustStartTypingConfig,
+  config: ReadyForInputConfig,
 ): Promise<StorageBackendStatus> {
   const migrated = migrateConfig(config);
   return writeKey(KEY_CONFIG, migrated);
@@ -242,7 +242,7 @@ export async function saveOverrides(
 }
 
 export async function saveAllSettings(
-  bundle: JustStartTypingBundle,
+  bundle: ReadyForInputBundle,
 ): Promise<StorageBackendStatus> {
   return enqueueWrite(async () => {
     const config = migrateConfig(bundle.config);
@@ -372,7 +372,7 @@ export async function removeHostOverride(
 }
 
 export async function resetAllSettings(): Promise<{
-  bundle: JustStartTypingBundle;
+  bundle: ReadyForInputBundle;
   status: StorageBackendStatus;
 }> {
   return enqueueWrite(async () => {

@@ -510,7 +510,7 @@ function renderRoute(pathname: string, searchParams?: URLSearchParams): string {
         </header>
         <main style="margin-top: 120px;">
           <h1>Workspace Jump</h1>
-          <p>This box has generic attributes so Just Start Typing will not auto-focus it without pinning.</p>
+          <p>This box has generic attributes so Ready for Input will not auto-focus it without pinning.</p>
           <input
             id="custom-jump"
             data-testid="custom-jump"

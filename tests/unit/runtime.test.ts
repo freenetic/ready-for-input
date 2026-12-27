@@ -54,7 +54,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
     const onNav = () => {
       navCount += 1;
     };
-    window.addEventListener('just-start-typing:nav', onNav);
+    window.addEventListener('ready-for-input:nav', onNav);
 
     try {
       const startPath = window.location.pathname;
@@ -71,7 +71,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
 
       window.history.replaceState({}, '', startPath);
     } finally {
-      window.removeEventListener('just-start-typing:nav', onNav);
+      window.removeEventListener('ready-for-input:nav', onNav);
     }
   });
 
@@ -85,14 +85,14 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
 
       showFocusHighlight(input, document, window);
 
-      const host = document.querySelector('div[data-jst-highlight="true"]');
+      const host = document.querySelector('div[data-rfi-highlight="true"]');
       expect(host).toBeTruthy();
       expect(host!.shadowRoot).toBeNull();
       expect(host!.getAttribute('aria-hidden')).toBe('true');
 
       vi.advanceTimersByTime(650);
       expect(
-        document.querySelector('div[data-jst-highlight="true"]'),
+        document.querySelector('div[data-rfi-highlight="true"]'),
       ).toBeNull();
     } finally {
       vi.useRealTimers();
@@ -128,7 +128,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
       onCancel: cancelSpy,
     });
     expect(isPickerActive()).toBe(true);
-    const pickerHost = document.querySelector('div[data-jst-picker="true"]');
+    const pickerHost = document.querySelector('div[data-rfi-picker="true"]');
     expect(pickerHost).toBeTruthy();
     expect(pickerHost!.shadowRoot).toBeNull();
 
@@ -138,7 +138,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
     expect(isPickerActive()).toBe(false);
     expect(cancelSpy).toHaveBeenCalledTimes(1);
     expect(
-      document.querySelector('div[data-jst-picker="true"]'),
+      document.querySelector('div[data-rfi-picker="true"]'),
     ).toBeNull();
 
     // 2. Pick input inside open Shadow DOM
@@ -238,7 +238,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
       updatedAt: Date.now(),
     };
     runtimeMessageListeners[0]!(
-      { type: 'jst:status-update', status: pausedStatus },
+      { type: 'rfi:status-update', status: pausedStatus },
       { tab: { id: 42 } },
       () => {},
     );
@@ -259,7 +259,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
       message: formatStatusMessage('focused', 'search', 'heuristic'),
     };
     runtimeMessageListeners[0]!(
-      { type: 'jst:status-update', status: focusedStatus },
+      { type: 'rfi:status-update', status: focusedStatus },
       { tab: { id: 42 } },
       () => {},
     );
@@ -268,18 +268,18 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
       expect(setBadgeText).toHaveBeenCalledWith({ tabId: 42, text: '' });
       expect(setTitle).toHaveBeenCalledWith({
         tabId: 42,
-        title: 'Just Start Typing — Focused search box',
+        title: 'Ready for Input — Focused search box',
       });
     });
 
-    // Command relay sends jst:refocus-now with bypassInteractionGuard: true
+    // Command relay sends rfi:refocus-now with bypassInteractionGuard: true
     mockChrome.setTabs([{ id: 42, active: true, windowId: 1 }]);
     commandListeners[0]!('focus-best-input');
 
     await vi.waitFor(() => {
       expect(mockChrome.tabMessageCalls).toContainEqual({
         tabId: 42,
-        message: { type: 'jst:refocus-now', bypassInteractionGuard: true },
+        message: { type: 'rfi:refocus-now', bypassInteractionGuard: true },
       });
     });
 
@@ -351,7 +351,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
     expect(
       await sw1.dispatchMessage<TabLoadClaimResponse>(
         {
-          type: 'jst:claim-tab-load',
+          type: 'rfi:claim-tab-load',
           hostname: 'www.amazon.com',
           frequency: 'per_site',
         },
@@ -362,7 +362,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
     expect(
       await sw1.dispatchMessage<TabLoadClaimResponse>(
         {
-          type: 'jst:claim-tab-load',
+          type: 'rfi:claim-tab-load',
           hostname: 'smile.amazon.com',
           frequency: 'per_site',
         },
@@ -377,7 +377,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
     expect(
       await sw2.dispatchMessage<TabLoadClaimResponse>(
         {
-          type: 'jst:claim-tab-load',
+          type: 'rfi:claim-tab-load',
           hostname: 'www.amazon.com',
           frequency: 'per_site',
         },
@@ -389,7 +389,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
     expect(
       await sw2.dispatchMessage<TabLoadClaimResponse>(
         {
-          type: 'jst:claim-tab-load',
+          type: 'rfi:claim-tab-load',
           hostname: 'www.youtube.com',
           frequency: 'per_site',
         },
@@ -401,7 +401,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
     expect(
       await sw2.dispatchMessage<TabLoadClaimResponse>(
         {
-          type: 'jst:claim-tab-load',
+          type: 'rfi:claim-tab-load',
           hostname: 'en.wikipedia.org',
           frequency: 'per_site',
           isBackForward: true,
@@ -414,7 +414,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
     expect(
       await sw2.dispatchMessage<TabLoadClaimResponse>(
         {
-          type: 'jst:claim-tab-load',
+          type: 'rfi:claim-tab-load',
           hostname: 'www.amazon.com',
           frequency: 'per_tab',
         },
@@ -425,7 +425,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
     expect(
       await sw2.dispatchMessage<TabLoadClaimResponse>(
         {
-          type: 'jst:claim-tab-load',
+          type: 'rfi:claim-tab-load',
           hostname: 'www.youtube.com',
           frequency: 'per_tab',
         },
@@ -437,7 +437,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
     expect(
       await sw2.dispatchMessage<TabLoadClaimResponse>(
         {
-          type: 'jst:claim-tab-load',
+          type: 'rfi:claim-tab-load',
           hostname: 'www.youtube.com',
           frequency: 'every_page',
         },
@@ -445,17 +445,17 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
       ),
     ).toEqual({ allowed: true });
 
-    // 4. jst:reset-tab-visit: content script cannot reset another tab; extension page in a tab CAN
+    // 4. rfi:reset-tab-visit: content script cannot reset another tab; extension page in a tab CAN
     expect(
       await sw2.dispatchMessage<{ ok: boolean }>(
-        { type: 'jst:reset-tab-visit', tabId: 20 },
+        { type: 'rfi:reset-tab-visit', tabId: 20 },
         { tab: { id: 99 }, url: 'https://untrusted.example/' },
       ),
     ).toEqual({ ok: true });
     expect(
       await sw2.dispatchMessage<TabLoadClaimResponse>(
         {
-          type: 'jst:claim-tab-load',
+          type: 'rfi:claim-tab-load',
           hostname: 'www.youtube.com',
           frequency: 'per_tab',
         },
@@ -465,10 +465,10 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
 
     expect(
       await sw2.dispatchMessage<{ ok: boolean }>(
-        { type: 'jst:reset-tab-visit', tabId: 20 },
+        { type: 'rfi:reset-tab-visit', tabId: 20 },
         {
           tab: { id: 99 },
-          url: 'chrome-extension://test-jst-ext-id/src/popup/index.html?tabId=20',
+          url: 'chrome-extension://test-rfi-ext-id/src/popup/index.html?tabId=20',
         },
       ),
     ).toEqual({ ok: true });
@@ -476,7 +476,7 @@ describe('runtime modules: spa-bridge, highlight, picker & service-worker', () =
     expect(
       await sw2.dispatchMessage<TabLoadClaimResponse>(
         {
-          type: 'jst:claim-tab-load',
+          type: 'rfi:claim-tab-load',
           hostname: 'www.youtube.com',
           frequency: 'per_tab',
         },

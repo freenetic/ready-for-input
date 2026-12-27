@@ -51,9 +51,9 @@ jobs:
             if (!fs.existsSync(releaseDir)) {
               throw new Error('release/ directory was not created');
             }
-            const zips = fs.readdirSync(releaseDir).filter((f) => /^just-start-typing-v.+\.zip$/.test(f));
+            const zips = fs.readdirSync(releaseDir).filter((f) => /^ready-for-input-v.+\.zip$/.test(f));
             if (zips.length === 0) {
-              throw new Error('No release/just-start-typing-v*.zip artifact found');
+              throw new Error('No release/ready-for-input-v*.zip artifact found');
             }
             for (const z of zips) {
               const stat = fs.statSync(path.join(releaseDir, z));

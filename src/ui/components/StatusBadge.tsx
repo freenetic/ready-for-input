@@ -22,12 +22,12 @@ export function StatusBadge({ code, message }: StatusBadgeProps) {
 
   return (
     <div
-      class={`jst-status-badge jst-status-badge--${tone}`}
+      class={`rfi-status-badge rfi-status-badge--${tone}`}
       role="status"
       aria-live="polite"
     >
-      <span class="jst-status-badge__dot" aria-hidden="true" />
-      <span class="jst-status-badge__text">{message}</span>
+      <span class="rfi-status-badge__dot" aria-hidden="true" />
+      <span class="rfi-status-badge__text">{message}</span>
     </div>
   );
 }

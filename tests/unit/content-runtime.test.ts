@@ -38,7 +38,7 @@ describe('content orchestrator integration: override hydration wait, SPA nav & E
       removeListener: vi.fn(),
     };
     runtime.sendMessage = vi.fn((msg: { type?: string; status?: FocusStatus }) => {
-      if (msg?.type === 'jst:status-update' && msg.status) {
+      if (msg?.type === 'rfi:status-update' && msg.status) {
         sentStatuses.push(msg.status);
       }
       return Promise.resolve(undefined);
@@ -82,7 +82,7 @@ describe('content orchestrator integration: override hydration wait, SPA nav & E
 
   async function queryStatus(): Promise<FocusStatus> {
     return new Promise<FocusStatus>((resolve) => {
-      messageListener!({ type: 'jst:get-status' }, {}, (res) => {
+      messageListener!({ type: 'rfi:get-status' }, {}, (res) => {
         resolve(res as FocusStatus);
       });
     });

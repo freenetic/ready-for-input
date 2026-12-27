@@ -10,7 +10,7 @@ export type CandidateCategory = TargetCategory | DisqualifiedCategory;
 export type SiteMode = 'blocklist' | 'allowlist';
 export type FocusFrequency = 'per_site' | 'per_tab' | 'every_page';
 
-export interface JustStartTypingConfig {
+export interface ReadyForInputConfig {
   schemaVersion: 1;
   enabled: boolean;
   siteMode: SiteMode;
@@ -33,17 +33,17 @@ export interface OverridesStore {
   selectors: Record<string, string>;
 }
 
-export interface JustStartTypingBundle {
-  config: JustStartTypingConfig;
+export interface ReadyForInputBundle {
+  config: ReadyForInputConfig;
   paused: PausedSitesStore;
   overrides: OverridesStore;
 }
 
-export interface JustStartTypingExportV1 {
-  app: 'just-start-typing';
+export interface ReadyForInputExportV1 {
+  app: 'ready-for-input';
   schemaVersion: 1;
   exportedAt: string;
-  config: JustStartTypingConfig;
+  config: ReadyForInputConfig;
   pausedHosts: string[];
   customSelectors: Record<string, string>;
 }
@@ -57,5 +57,5 @@ export interface StorageBackendStatus {
 }
 
 export type ImportResult =
-  | { ok: true; data: JustStartTypingBundle; warnings: string[] }
+  | { ok: true; data: ReadyForInputBundle; warnings: string[] }
   | { ok: false; error: string };

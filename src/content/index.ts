@@ -21,7 +21,7 @@ import {
 import { createDefaultBundle } from '../core/storage/defaults';
 import type {
   CandidateCategory,
-  JustStartTypingBundle,
+  ReadyForInputBundle,
 } from '../core/storage/types';
 import { onRuntimeMessage, runtimeSendMessage } from '../platform/chrome';
 import {
@@ -35,7 +35,7 @@ import { clearFocusHighlight, showFocusHighlight } from './highlight';
 import { cancelPicker, isPickerActive, startPicker } from './picker';
 
 const CONTENT_INSTALLED_SYMBOL = Symbol.for(
-  'justStartTyping.contentScriptInstalled',
+  'readyForInput.contentScriptInstalled',
 );
 const SPA_DEBOUNCE_MS = 120;
 const SPA_COOLDOWN_MS = 300;
@@ -118,7 +118,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
   const tracker = new InteractionTracker(window, document, 40);
   tracker.attach();
 
-  let currentBundle: JustStartTypingBundle = createDefaultBundle();
+  let currentBundle: ReadyForInputBundle = createDefaultBundle();
   let lastPathname = window.location.pathname;
   let lastSpaTriggerAt = 0;
   let spaDebounceTimer: number | null = null;
@@ -205,7 +205,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
       updatedAt: Date.now(),
     };
     lastStatus = status;
-    void runtimeSendMessage({ type: 'jst:status-update', status }).catch(() => {
+    void runtimeSendMessage({ type: 'rfi:status-update', status }).catch(() => {
       // Background worker may be asleep or unavailable in unit context
     });
     return status;
@@ -472,7 +472,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
     );
   }
 
-  // Document-level Escape blur handler for Just Start Typing's auto-focused element
+  // Document-level Escape blur handler for Ready for Input's auto-focused element
   document.addEventListener(
     'keydown',
     (event: KeyboardEvent) => {
@@ -551,7 +551,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
     }, waitMs);
   };
 
-  window.addEventListener('just-start-typing:nav', scheduleSpaRefocus);
+  window.addEventListener('ready-for-input:nav', scheduleSpaRefocus);
   window.addEventListener('popstate', scheduleSpaRefocus);
 
   async function runInitialLoadPass(): Promise<FocusStatus> {
@@ -572,7 +572,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
     }
 
     const claim = await runtimeSendMessage<TabLoadClaimResponse>({
-      type: 'jst:claim-tab-load',
+      type: 'rfi:claim-tab-load',
       hostname: host,
       frequency: currentBundle.config.focusFrequency,
       isBackForward: isBackForwardNavigation(),
@@ -620,7 +620,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
         }
 
         if (wasPaused) {
-          void runtimeSendMessage({ type: 'jst:reset-tab-visit' }).catch(
+          void runtimeSendMessage({ type: 'rfi:reset-tab-visit' }).catch(
             () => {},
           );
           tracker.reset();
@@ -638,7 +638,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
             updatedAt: Date.now(),
           };
           void runtimeSendMessage({
-            type: 'jst:status-update',
+            type: 'rfi:status-update',
             status: lastStatus,
           }).catch(() => {});
         }
@@ -655,7 +655,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
     }
 
     switch (rawMessage.type) {
-      case 'jst:get-status': {
+      case 'rfi:get-status': {
         void initPromise
           .then(() => {
             const host = getNormalizedHost();
@@ -673,7 +673,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
         return true;
       }
 
-      case 'jst:refocus-now': {
+      case 'rfi:refocus-now': {
         void initPromise
           .then(async () => {
             currentBundle = await loadAllSettings();
@@ -689,7 +689,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
         return true;
       }
 
-      case 'jst:start-picker': {
+      case 'rfi:start-picker': {
         void initPromise
           .then(async () => {
             currentBundle = await loadAllSettings();
@@ -712,7 +712,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
                 }
 
                 // Clear this tab's visit record so reloading right after pinning verifies the new override
-                void runtimeSendMessage({ type: 'jst:reset-tab-visit' }).catch(
+                void runtimeSendMessage({ type: 'rfi:reset-tab-visit' }).catch(
                   () => {},
                 );
 
@@ -746,13 +746,13 @@ function isEditableTypingTarget(el: Element | null): boolean {
         return true;
       }
 
-      case 'jst:cancel-picker': {
+      case 'rfi:cancel-picker': {
         cancelPicker();
         sendResponse({ ok: true });
         return undefined;
       }
 
-      case 'jst:clear-override': {
+      case 'rfi:clear-override': {
         void initPromise
           .then(async () => {
             const targetHost = rawMessage.hostname || getNormalizedHost();
@@ -766,7 +766,7 @@ function isEditableTypingTarget(el: Element | null): boolean {
               updatedAt: Date.now(),
             };
             void runtimeSendMessage({
-              type: 'jst:status-update',
+              type: 'rfi:status-update',
               status: lastStatus,
             }).catch(() => {});
             sendResponse({ ok: true, status: lastStatus });

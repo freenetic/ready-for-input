@@ -275,7 +275,7 @@ describe('Options UI component', () => {
     fireEvent.change(fileInput, { target: { files: [wrongAppFile] } });
     expect(
       await screen.findByText(
-        'This file does not appear to be a Just Start Typing backup.',
+        'This file does not appear to be a Ready for Input backup.',
       ),
     ).toBeTruthy();
 
@@ -339,7 +339,7 @@ describe('Options UI component', () => {
     });
   });
 
-  it('displays local-storage fallback notice when jst_storage_backend_v1 is local', async () => {
+  it('displays local-storage fallback notice when rfi_storage_backend_v1 is local', async () => {
     mockChrome.localData[KEY_STORAGE_BACKEND] = 'local';
     mockChrome.localData[KEY_CONFIG] = DEFAULT_CONFIG;
     mockChrome.localData[KEY_PAUSED] = { schemaVersion: 1, hosts: [] };

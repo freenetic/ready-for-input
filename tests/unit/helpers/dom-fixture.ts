@@ -268,7 +268,7 @@ export function installMockChrome(
     lastError: { message: string } | undefined;
     openOptionsPage: () => Promise<void>;
   } = {
-    id: 'test-jst-ext-id',
+    id: 'test-rfi-ext-id',
     lastError: undefined,
     openOptionsPage() {
       openOptionsPageCalls += 1;

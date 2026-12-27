@@ -232,8 +232,8 @@ async function applyTabBadge(
   }
 
   const title = status.message
-    ? `Just Start Typing \u2014 ${status.message}`
-    : 'Just Start Typing';
+    ? `Ready for Input \u2014 ${status.message}`
+    : 'Ready for Input';
   await setActionTitle(tabId, title);
 }
 
@@ -250,7 +250,7 @@ onRuntimeMessage((rawMessage, sender, sendResponse) => {
     return undefined;
   }
 
-  if (rawMessage.type === 'jst:status-update') {
+  if (rawMessage.type === 'rfi:status-update') {
     const tabId = sender.tab?.id;
     if (typeof tabId === 'number' && tabId >= 0) {
       tabStatusCache.set(tabId, rawMessage.status);
@@ -259,7 +259,7 @@ onRuntimeMessage((rawMessage, sender, sendResponse) => {
     return undefined;
   }
 
-  if (rawMessage.type === 'jst:claim-tab-load') {
+  if (rawMessage.type === 'rfi:claim-tab-load') {
     const tabId = sender.tab?.id;
     if (typeof tabId !== 'number' || tabId < 0) {
       sendResponse({ allowed: true } satisfies TabLoadClaimResponse);
@@ -277,7 +277,7 @@ onRuntimeMessage((rawMessage, sender, sendResponse) => {
     return true;
   }
 
-  if (rawMessage.type === 'jst:reset-tab-visit') {
+  if (rawMessage.type === 'rfi:reset-tab-visit') {
     // Extension pages (Popup/Options, whether in action popover or a tab) may target an explicit tabId;
     // content scripts can only reset their own tab.
     const isExtensionPage =
@@ -321,7 +321,7 @@ onCommand((command) => {
       }
 
       await sendMessageToTab(activeTabId, {
-        type: 'jst:refocus-now',
+        type: 'rfi:refocus-now',
         bypassInteractionGuard: true,
       });
     } catch {

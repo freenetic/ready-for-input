@@ -431,7 +431,7 @@ function buildShowcaseHtml({
           <span class="dot dot-r"></span>
           <span class="dot dot-y"></span>
           <span class="dot dot-g"></span>
-          <span class="url-pill">${darkTheme ? 'Just Start Typing — Settings (Dark Mode)' : 'Just Start Typing · Chrome Extension'}</span>
+          <span class="url-pill">${darkTheme ? 'Ready for Input — Settings (Dark Mode)' : 'Ready for Input · Chrome Extension'}</span>
         </div>
         <div class="frame-body">
           <img src="data:image/png;base64,${primaryImgB64}" alt="Showcase" />
@@ -517,8 +517,8 @@ function buildPromoTileHtml() {
   <div class="tile">
     <div class="glow"></div>
     <div class="icon-wrap">${ICON_SVG}</div>
-    <h1>Just Start Typing</h1>
-    <p>Auto-focus the primary text box on page load—zero mouse clicks, 100% private.</p>
+    <h1>Ready for Input</h1>
+    <p>Auto-focus the primary text box on page load—ready to type or dictate, 100% private.</p>
   </div>
 </body>
 </html>`;
@@ -572,12 +572,12 @@ async function main() {
     await popupPage.goto(
       `chrome-extension://${extensionId}/src/popup/index.html?tabId=${storeTabId}`,
     );
-    await popupPage.waitForSelector('.jst-popup__hostname');
+    await popupPage.waitForSelector('.rfi-popup__hostname');
     await popupPage.evaluate(() => {
-      const el = document.querySelector('.jst-popup__hostname');
+      const el = document.querySelector('.rfi-popup__hostname');
       if (el) el.textContent = 'northstargear.com';
     });
-    const popupBox = await popupPage.locator('.jst-popup').boundingBox();
+    const popupBox = await popupPage.locator('.rfi-popup').boundingBox();
     const popupShot = await popupPage.screenshot({
       type: 'png',
       clip: popupBox
@@ -612,10 +612,10 @@ async function main() {
       return tabs[0]?.id ?? null;
     });
     await sw.evaluate(async (tabId) => {
-      await chrome.tabs.sendMessage(tabId, { type: 'jst:start-picker' });
+      await chrome.tabs.sendMessage(tabId, { type: 'rfi:start-picker' });
     }, pickerTabId);
 
-    await pickerPage.waitForSelector('div[data-jst-picker="true"]', {
+    await pickerPage.waitForSelector('div[data-rfi-picker="true"]', {
       state: 'attached',
     });
     await pickerPage.locator('#custom-jump').hover();
@@ -626,7 +626,7 @@ async function main() {
     // --- Seed clean demo settings for Options captures (Light & Dark) ---
     await sw.evaluate(async () => {
       await chrome.storage.sync.set({
-        jst_config_v1: {
+        rfi_config_v1: {
           schemaVersion: 1,
           enabled: true,
           siteMode: 'blocklist',
@@ -638,11 +638,11 @@ async function main() {
           highlightRing: true,
           builtinExclusions: true,
         },
-        jst_paused_v1: {
+        rfi_paused_v1: {
           schemaVersion: 1,
           hosts: ['docs.internal.example', 'news.ycombinator.com'],
         },
-        jst_overrides_v1: {
+        rfi_overrides_v1: {
           schemaVersion: 1,
           selectors: {
             'wiki.internal.example': '#custom-jump',
@@ -658,9 +658,9 @@ async function main() {
     await optLightPage.goto(
       `chrome-extension://${extensionId}/src/options/index.html`,
     );
-    await optLightPage.waitForSelector('#jst-behavior-heading');
+    await optLightPage.waitForSelector('#rfi-behavior-heading');
     await optLightPage.evaluate(() => {
-      const heading = document.getElementById('jst-behavior-heading');
+      const heading = document.getElementById('rfi-behavior-heading');
       const section = heading?.closest('section');
       if (section) {
         const top = section.getBoundingClientRect().top + window.scrollY - 16;
@@ -678,7 +678,7 @@ async function main() {
     await optDarkPage.goto(
       `chrome-extension://${extensionId}/src/options/index.html`,
     );
-    await optDarkPage.waitForSelector('#jst-paused-heading');
+    await optDarkPage.waitForSelector('#rfi-paused-heading');
     await optDarkPage.waitForTimeout(150);
     const optDarkShot = await optDarkPage.screenshot({ type: 'png' });
     await optDarkPage.close();
@@ -690,10 +690,10 @@ async function main() {
       {
         filename: 'screenshot-1-instant-focus.png',
         html: buildShowcaseHtml({
-          badge: 'Just Start Typing',
-          headline: 'Open any site. Just start typing.',
+          badge: 'Ready for Input',
+          headline: 'Open any site. Ready for input.',
           subhead:
-            'Automatically focuses the primary search, filter, or AI prompt box on initial page load.',
+            'Automatically focuses the primary search, filter, or AI prompt box—ready to type or dictate right away.',
           primaryImgB64: storeShot.toString('base64'),
           secondaryImgB64: popupShot.toString('base64'),
         }),

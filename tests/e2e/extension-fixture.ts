@@ -62,7 +62,7 @@ export async function resetExtensionStorage(
       await chrome.storage.session.clear();
     }
     await chrome.storage.sync.set({
-      jst_config_v1: {
+      rfi_config_v1: {
         schemaVersion: 1,
         enabled: true,
         siteMode: 'blocklist',
@@ -74,17 +74,17 @@ export async function resetExtensionStorage(
         highlightRing: true,
         builtinExclusions: true,
       },
-      jst_paused_v1: {
+      rfi_paused_v1: {
         schemaVersion: 1,
         hosts: [],
       },
-      jst_overrides_v1: {
+      rfi_overrides_v1: {
         schemaVersion: 1,
         selectors: {},
       },
     });
     await chrome.storage.local.set({
-      jst_storage_backend_v1: 'sync',
+      rfi_storage_backend_v1: 'sync',
     });
   });
 }
@@ -127,7 +127,7 @@ export async function getActiveTabStatus(
     }
     try {
       const res = await chrome.tabs.sendMessage(tabId, {
-        type: 'jst:get-status',
+        type: 'rfi:get-status',
       });
       return (res as TabFocusStatus | undefined) ?? null;
     } catch {

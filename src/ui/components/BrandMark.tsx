@@ -15,7 +15,7 @@ export function BrandMark({ size = 24, className }: BrandMarkProps) {
       width={size}
       height={size}
       aria-hidden="true"
-      class={className ? `jst-brand-mark ${className}` : 'jst-brand-mark'}
+      class={className ? `rfi-brand-mark ${className}` : 'rfi-brand-mark'}
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">

@@ -3,8 +3,8 @@ import { MAX_IMPORT_BYTES } from './defaults';
 import { migrateConfig, normalizeHostname } from './migrations';
 import type {
   ImportResult,
-  JustStartTypingBundle,
-  JustStartTypingExportV1,
+  ReadyForInputBundle,
+  ReadyForInputExportV1,
 } from './types';
 
 const FORBIDDEN_HOST_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -13,9 +13,9 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export function exportSettings(bundle: JustStartTypingBundle): string {
-  const payload: JustStartTypingExportV1 = {
-    app: 'just-start-typing',
+export function exportSettings(bundle: ReadyForInputBundle): string {
+  const payload: ReadyForInputExportV1 = {
+    app: 'ready-for-input',
     schemaVersion: 1,
     exportedAt: new Date().toISOString(),
     config: migrateConfig(bundle.config),
@@ -55,17 +55,17 @@ export function parseImportJson(rawJson: string): ImportResult {
     };
   }
 
-  if (parsed.app !== 'just-start-typing') {
+  if (parsed.app !== 'ready-for-input') {
     return {
       ok: false,
-      error: 'This file does not appear to be a Just Start Typing backup.',
+      error: 'This file does not appear to be a Ready for Input backup.',
     };
   }
 
   if (parsed.schemaVersion !== 1) {
     return {
       ok: false,
-      error: 'This backup version is not supported by this version of Just Start Typing.',
+      error: 'This backup version is not supported by this version of Ready for Input.',
     };
   }
 

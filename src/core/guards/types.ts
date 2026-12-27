@@ -1,4 +1,4 @@
-import type { JustStartTypingConfig } from '../storage/types';
+import type { ReadyForInputConfig } from '../storage/types';
 
 export type GuardRejectionCode =
   | 'paused_global'
@@ -19,7 +19,7 @@ export interface SafetyGuardContext {
   win: Window;
   hostname: string;
   pathname: string;
-  config: JustStartTypingConfig;
+  config: ReadyForInputConfig;
   pausedHosts: readonly string[];
   userInteracted: boolean;
   bypassInteractionGuard?: boolean;

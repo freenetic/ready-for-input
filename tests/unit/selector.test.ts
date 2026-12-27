@@ -90,7 +90,7 @@ describe('selector generator, resolver & shadow DOM utilities', () => {
       outerShadow.appendChild(innerHost);
 
       const innerShadow = innerHost.attachShadow({ mode: 'open' });
-      const deepHost = document.createElement('jst-inner-field');
+      const deepHost = document.createElement('rfi-inner-field');
       innerShadow.appendChild(deepHost);
 
       const deepShadow = deepHost.attachShadow({ mode: 'open' });
@@ -110,7 +110,7 @@ describe('selector generator, resolver & shadow DOM utilities', () => {
       expect(
         resolveSelector(
           document,
-          'reddit-search-large >>> faceplate-search-input >>> jst-inner-field >>> input[type="search"]',
+          'reddit-search-large >>> faceplate-search-input >>> rfi-inner-field >>> input[type="search"]',
         ),
       ).toBe(input);
     });

@@ -23,7 +23,7 @@ test.beforeEach(async ({ extensionContext, extensionId }) => {
   await resetExtensionStorage(extensionContext, extensionId);
 });
 
-test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
+test.describe('Ready for Input v1 Chromium MV3 E2E', () => {
   test('1. Auto-focuses Amazon-like search box on load, accepts typing, and blurs on Escape', async ({
     extensionContext,
   }) => {
@@ -46,7 +46,7 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
 
     // Highlight ring overlay cleans up automatically without mutating host input
     await expect(
-      page.locator('div[data-jst-highlight="true"]'),
+      page.locator('div[data-rfi-highlight="true"]'),
     ).toHaveCount(0, { timeout: 2_000 });
   });
 
@@ -190,8 +190,8 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
     // 6. Verify session storage recorded tab visit
     const sw = await getExtensionServiceWorker(extensionContext, extensionId);
     const sessionCount = await sw.evaluate(async () => {
-      const data = await chrome.storage.session.get(['jst_tab_visits_v1']);
-      const visits = data.jst_tab_visits_v1 as Record<string, unknown> | undefined;
+      const data = await chrome.storage.session.get(['rfi_tab_visits_v1']);
+      const visits = data.rfi_tab_visits_v1 as Record<string, unknown> | undefined;
       return visits ? Object.keys(visits).length : 0;
     });
     expect(sessionCount).toBeGreaterThanOrEqual(1);
@@ -221,10 +221,10 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
   }) => {
     const sw = await getExtensionServiceWorker(extensionContext, extensionId);
     await sw.evaluate(async () => {
-      const data = await chrome.storage.sync.get(['jst_config_v1']);
-      const cfg = data.jst_config_v1 as Record<string, unknown>;
+      const data = await chrome.storage.sync.get(['rfi_config_v1']);
+      const cfg = data.rfi_config_v1 as Record<string, unknown>;
       await chrome.storage.sync.set({
-        jst_config_v1: { ...cfg, focusFrequency: 'per_tab' },
+        rfi_config_v1: { ...cfg, focusFrequency: 'per_tab' },
       });
     });
 
@@ -255,7 +255,7 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
         throw new Error('No active tab found');
       }
       await chrome.tabs.sendMessage(tabId, {
-        type: 'jst:refocus-now',
+        type: 'rfi:refocus-now',
         bypassInteractionGuard: true,
       });
     });
@@ -270,10 +270,10 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
   }) => {
     const sw = await getExtensionServiceWorker(extensionContext, extensionId);
     await sw.evaluate(async () => {
-      const data = await chrome.storage.sync.get(['jst_config_v1']);
-      const cfg = data.jst_config_v1 as Record<string, unknown>;
+      const data = await chrome.storage.sync.get(['rfi_config_v1']);
+      const cfg = data.rfi_config_v1 as Record<string, unknown>;
       await chrome.storage.sync.set({
-        jst_config_v1: { ...cfg, focusFrequency: 'every_page' },
+        rfi_config_v1: { ...cfg, focusFrequency: 'every_page' },
       });
     });
 
@@ -364,7 +364,7 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
     });
   }
 
-  test('6a. Already-focused input causes Just Start Typing to stand down', async ({
+  test('6a. Already-focused input causes Ready for Input to stand down', async ({
     extensionContext,
     extensionId,
   }) => {
@@ -446,7 +446,7 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
       `chrome-extension://${extensionId}/src/popup/index.html?tabId=${targetTabId}`,
     );
 
-    await expect(popupPage.locator('.jst-popup__hostname')).toHaveText(
+    await expect(popupPage.locator('.rfi-popup__hostname')).toHaveText(
       '127.0.0.1',
     );
     await expect(popupPage.getByText('Focused search box')).toBeVisible();
@@ -513,7 +513,7 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
 
     await targetPage.bringToFront();
     const pickerHost = targetPage.locator(
-      'div[data-jst-picker="true"]',
+      'div[data-rfi-picker="true"]',
     );
     await pickerHost.waitFor({ state: 'attached' });
 
@@ -567,7 +567,7 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
     const sw = await getExtensionServiceWorker(extensionContext, extensionId);
     await sw.evaluate(async () => {
       await chrome.storage.sync.set({
-        jst_overrides_v1: {
+        rfi_overrides_v1: {
           schemaVersion: 1,
           selectors: {
             'custom.example.com': '#initial-box',
@@ -582,13 +582,13 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
     );
 
     // 1. Paused sites: add, filter, resume
-    await optionsPage.locator('#jst-add-paused-input').fill('Example.ORG');
+    await optionsPage.locator('#rfi-add-paused-input').fill('Example.ORG');
     await optionsPage.getByRole('button', { name: 'Pause site' }).click();
     await expect(optionsPage.getByText('example.org')).toBeVisible();
 
-    await optionsPage.locator('#jst-paused-filter').fill('example');
+    await optionsPage.locator('#rfi-paused-filter').fill('example');
     await expect(optionsPage.getByText('example.org')).toBeVisible();
-    await optionsPage.locator('#jst-paused-filter').fill('');
+    await optionsPage.locator('#rfi-paused-filter').fill('');
 
     await optionsPage
       .getByRole('button', { name: 'Resume on example.org' })
@@ -602,10 +602,10 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
       .click();
 
     const selectorInput = optionsPage.locator(
-      '#jst-edit-selector-custom\\.example\\.com',
+      '#rfi-edit-selector-custom\\.example\\.com',
     );
     await selectorInput.fill('div[unclosed');
-    await expect(optionsPage.locator('[id^="jst-edit-error-"]')).toBeVisible();
+    await expect(optionsPage.locator('[id^="rfi-edit-error-"]')).toBeVisible();
 
     await selectorInput.fill('#updated-box');
     await optionsPage.getByRole('button', { name: 'Save' }).click();
@@ -624,19 +624,19 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
     });
     await perTabRadio.check();
 
-    const hydrationInput = optionsPage.locator('#jst-hydration-number');
+    const hydrationInput = optionsPage.locator('#rfi-hydration-number');
     await hydrationInput.fill('3000');
     await hydrationInput.dispatchEvent('change');
     await optionsPage.reload();
     await expect(
       optionsPage.getByRole('radio', { name: /First page per tab only/i }),
     ).toBeChecked();
-    await expect(optionsPage.locator('#jst-hydration-number')).toHaveValue(
+    await expect(optionsPage.locator('#rfi-hydration-number')).toHaveValue(
       '3000',
     );
 
     // 4. JSON Export & Import round-trip
-    await optionsPage.locator('#jst-add-paused-input').fill('backup-site.test');
+    await optionsPage.locator('#rfi-add-paused-input').fill('backup-site.test');
     await optionsPage.getByRole('button', { name: 'Pause site' }).click();
     await expect(optionsPage.getByText('backup-site.test')).toBeVisible();
 
@@ -654,7 +654,7 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
       pausedHosts: string[];
       config: { hydrationTimeoutMs: number; focusFrequency: string };
     };
-    expect(exportedJson.app).toBe('just-start-typing');
+    expect(exportedJson.app).toBe('ready-for-input');
     expect(exportedJson.schemaVersion).toBe(1);
     expect(exportedJson.pausedHosts).toContain('backup-site.test');
     expect(exportedJson.config.hydrationTimeoutMs).toBe(3000);
@@ -672,7 +672,7 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
     await expect(
       optionsPage.getByRole('radio', { name: /First page per site/i }),
     ).toBeChecked();
-    await expect(optionsPage.locator('#jst-hydration-number')).toHaveValue(
+    await expect(optionsPage.locator('#rfi-hydration-number')).toHaveValue(
       '2500',
     );
 
@@ -687,7 +687,7 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
     await expect(
       optionsPage.getByRole('radio', { name: /First page per tab only/i }),
     ).toBeChecked();
-    await expect(optionsPage.locator('#jst-hydration-number')).toHaveValue(
+    await expect(optionsPage.locator('#rfi-hydration-number')).toHaveValue(
       '3000',
     );
   });
@@ -729,7 +729,7 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
           throw new Error('No active tab found for command relay');
         }
         await chrome.tabs.sendMessage(tabId, {
-          type: 'jst:refocus-now',
+          type: 'rfi:refocus-now',
           bypassInteractionGuard: true,
         });
       });
@@ -761,7 +761,7 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
     await popupPage.getByRole('button', { name: 'Pick box on this site' }).click();
 
     await targetPage.bringToFront();
-    const pickerHost = targetPage.locator('div[data-jst-picker="true"]');
+    const pickerHost = targetPage.locator('div[data-rfi-picker="true"]');
     await pickerHost.waitFor({ state: 'attached' });
 
     const shadowInput = targetPage.locator('#picker-shadow-host >>> #shadow-custom-jump');
@@ -772,8 +772,8 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
 
     const sw = await getExtensionServiceWorker(extensionContext, extensionId);
     const storedSelector = await sw.evaluate(async () => {
-      const data = await chrome.storage.sync.get(['jst_overrides_v1']);
-      const overrides = data.jst_overrides_v1 as
+      const data = await chrome.storage.sync.get(['rfi_overrides_v1']);
+      const overrides = data.rfi_overrides_v1 as
         | { selectors?: Record<string, string> }
         | undefined;
       return overrides?.selectors?.['127.0.0.1'] ?? null;
@@ -823,10 +823,10 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
     // Disabling builtinExclusions allows focusing on the same page
     const sw = await getExtensionServiceWorker(extensionContext, extensionId);
     await sw.evaluate(async () => {
-      const data = await chrome.storage.sync.get(['jst_config_v1']);
-      const cfg = data.jst_config_v1 as Record<string, unknown>;
+      const data = await chrome.storage.sync.get(['rfi_config_v1']);
+      const cfg = data.rfi_config_v1 as Record<string, unknown>;
       await chrome.storage.sync.set({
-        jst_config_v1: { ...cfg, builtinExclusions: false },
+        rfi_config_v1: { ...cfg, builtinExclusions: false },
       });
     });
 
@@ -842,11 +842,11 @@ test.describe('Just Start Typing v1 Chromium MV3 E2E', () => {
   }) => {
     const sw = await getExtensionServiceWorker(extensionContext, extensionId);
     await sw.evaluate(async () => {
-      const data = await chrome.storage.sync.get(['jst_config_v1']);
-      const cfg = data.jst_config_v1 as Record<string, unknown>;
+      const data = await chrome.storage.sync.get(['rfi_config_v1']);
+      const cfg = data.rfi_config_v1 as Record<string, unknown>;
       await chrome.storage.sync.set({
-        jst_config_v1: { ...cfg, hydrationTimeoutMs: 900 },
-        jst_overrides_v1: {
+        rfi_config_v1: { ...cfg, hydrationTimeoutMs: 900 },
+        rfi_overrides_v1: {
           schemaVersion: 1,
           selectors: { '127.0.0.1': '#late-pinned-input' },
         },

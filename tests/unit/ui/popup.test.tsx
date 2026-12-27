@@ -55,7 +55,7 @@ describe('Popup UI component', () => {
 
   it('renders focused status, hostname, global switch, shortcut from commands.getAll(), and opens Settings', async () => {
     mockChrome.setTabMessageHandler((_tabId, msg) => {
-      if ((msg as { type: string }).type === 'jst:get-status') {
+      if ((msg as { type: string }).type === 'rfi:get-status') {
         return makeStatus();
       }
       return undefined;
@@ -68,7 +68,7 @@ describe('Popup UI component', () => {
     expect(screen.getByText('Ctrl+Shift+F')).toBeTruthy();
 
     const globalSwitch = screen.getByRole('switch', {
-      name: 'Enable Just Start Typing globally',
+      name: 'Enable Ready for Input globally',
     });
     expect(globalSwitch.getAttribute('aria-checked')).toBe('true');
 
@@ -83,10 +83,10 @@ describe('Popup UI component', () => {
   it('toggles global switch (persisting enabled: false and updating status) and toggles site pause/resume', async () => {
     mockChrome.setTabMessageHandler((_tabId, msg) => {
       const typed = msg as { type: string };
-      if (typed.type === 'jst:get-status') {
+      if (typed.type === 'rfi:get-status') {
         return makeStatus({ hostname: 'news.ycombinator.com' });
       }
-      if (typed.type === 'jst:refocus-now') {
+      if (typed.type === 'rfi:refocus-now') {
         return makeStatus({ hostname: 'news.ycombinator.com', code: 'focused' });
       }
       return undefined;
@@ -109,7 +109,7 @@ describe('Popup UI component', () => {
       hosts: ['news.ycombinator.com'],
     });
 
-    // Resume on this site -> triggers jst:refocus-now and restores focused status
+    // Resume on this site -> triggers rfi:refocus-now and restores focused status
     fireEvent.click(screen.getByRole('button', { name: 'Resume on this site' }));
     await waitFor(() => {
       expect(screen.getByText('Focused search box')).toBeTruthy();
@@ -124,7 +124,7 @@ describe('Popup UI component', () => {
 
     // Toggle global switch off
     const globalSwitch = screen.getByRole('switch', {
-      name: 'Enable Just Start Typing globally',
+      name: 'Enable Ready for Input globally',
     });
     fireEvent.click(globalSwitch);
 
@@ -135,10 +135,10 @@ describe('Popup UI component', () => {
     expect(mockChrome.syncData[KEY_CONFIG]).toMatchObject({ enabled: false });
   });
 
-  it('sends jst:start-picker to targetTabId and closes popup when opened normally', async () => {
+  it('sends rfi:start-picker to targetTabId and closes popup when opened normally', async () => {
     const closeSpy = vi.spyOn(window, 'close').mockImplementation(() => {});
     mockChrome.setTabMessageHandler((_tabId, msg) => {
-      if ((msg as { type: string }).type === 'jst:get-status') {
+      if ((msg as { type: string }).type === 'rfi:get-status') {
         return makeStatus({ hostname: 'example.com' });
       }
       return { ok: true };
@@ -152,25 +152,25 @@ describe('Popup UI component', () => {
     await waitFor(() => {
       expect(mockChrome.tabMessageCalls).toContainEqual({
         tabId: 7,
-        message: { type: 'jst:start-picker' },
+        message: { type: 'rfi:start-picker' },
       });
       expect(closeSpy).toHaveBeenCalledTimes(1);
     });
   });
 
-  it('shows Clear pinned box when override exists, removes override, and sends jst:clear-override', async () => {
+  it('shows Clear pinned box when override exists, removes override, and sends rfi:clear-override', async () => {
     await setHostOverride('example.com', '#custom-search');
 
     mockChrome.setTabMessageHandler((_tabId, msg) => {
       const typed = msg as { type: string };
-      if (typed.type === 'jst:get-status') {
+      if (typed.type === 'rfi:get-status') {
         return makeStatus({
           hostname: 'example.com',
           layer: 'override',
           hasOverride: true,
         });
       }
-      if (typed.type === 'jst:clear-override') {
+      if (typed.type === 'rfi:clear-override') {
         return {
           ok: true,
           status: makeStatus({
@@ -200,13 +200,13 @@ describe('Popup UI component', () => {
     });
     expect(mockChrome.tabMessageCalls).toContainEqual({
       tabId: 7,
-      message: { type: 'jst:clear-override', hostname: 'example.com' },
+      message: { type: 'rfi:clear-override', hostname: 'example.com' },
     });
   });
 
   it('renders skipped_media_player and paused_site states accurately', async () => {
     mockChrome.setTabMessageHandler((_tabId, msg) => {
-      if ((msg as { type: string }).type === 'jst:get-status') {
+      if ((msg as { type: string }).type === 'rfi:get-status') {
         return makeStatus({
           code: 'skipped_media_player',
           hostname: 'www.youtube.com',
@@ -224,7 +224,7 @@ describe('Popup UI component', () => {
     cleanup();
     await setHostPaused('docs.example.com', true);
     mockChrome.setTabMessageHandler((_tabId, msg) => {
-      if ((msg as { type: string }).type === 'jst:get-status') {
+      if ((msg as { type: string }).type === 'rfi:get-status') {
         return makeStatus({
           code: 'focused',
           hostname: 'docs.example.com',
@@ -252,7 +252,7 @@ describe('Popup UI component', () => {
 
     // Global switch and Settings remain interactive
     const globalSwitch = screen.getByRole('switch', {
-      name: 'Enable Just Start Typing globally',
+      name: 'Enable Ready for Input globally',
     });
     fireEvent.click(globalSwitch);
     await waitFor(() => {

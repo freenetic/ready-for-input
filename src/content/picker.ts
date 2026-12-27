@@ -34,7 +34,7 @@ const PICKER_STYLES = `
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-.jst-picker-hud {
+.rfi-picker-hud {
   position: fixed;
   top: 14px;
   left: 50%;
@@ -56,7 +56,7 @@ const PICKER_STYLES = `
   backdrop-filter: blur(8px);
 }
 
-.jst-picker-dot {
+.rfi-picker-dot {
   width: 8px;
   height: 8px;
   border-radius: 999px;
@@ -65,23 +65,23 @@ const PICKER_STYLES = `
   box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.28);
 }
 
-.jst-picker-copy {
+.rfi-picker-copy {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.jst-picker-host {
+.rfi-picker-host {
   font-weight: 600;
 }
 
-.jst-picker-hint {
+.rfi-picker-hint {
   flex-shrink: 0;
   white-space: nowrap;
 }
 
-.jst-picker-cancel {
+.rfi-picker-cancel {
   appearance: none;
   border: 1px solid rgba(148, 163, 184, 0.4);
   background: rgba(255, 255, 255, 0.08);
@@ -94,16 +94,16 @@ const PICKER_STYLES = `
   flex-shrink: 0;
 }
 
-.jst-picker-cancel:hover {
+.rfi-picker-cancel:hover {
   background: rgba(255, 255, 255, 0.16);
 }
 
-.jst-picker-cancel:focus-visible {
+.rfi-picker-cancel:focus-visible {
   outline: 2px solid #818cf8;
   outline-offset: 2px;
 }
 
-.jst-picker-hover {
+.rfi-picker-hover {
   position: fixed;
   box-sizing: border-box;
   pointer-events: none;
@@ -115,7 +115,7 @@ const PICKER_STYLES = `
 }
 
 @media (prefers-color-scheme: dark) {
-  .jst-picker-hover {
+  .rfi-picker-hover {
     border-color: #818cf8;
     background: rgba(129, 140, 248, 0.16);
     box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25);
@@ -282,7 +282,7 @@ export function startPicker(options: PickerStartOptions): void {
   }
 
   const host = doc.createElement('div');
-  host.setAttribute('data-jst-picker', 'true');
+  host.setAttribute('data-rfi-picker', 'true');
   if (typeof host.attachShadow !== 'function') {
     options.onCancel?.();
     return;
@@ -295,36 +295,36 @@ export function startPicker(options: PickerStartOptions): void {
   shadow.appendChild(styleEl);
 
   const hoverBox = doc.createElement('div');
-  hoverBox.className = 'jst-picker-hover';
+  hoverBox.className = 'rfi-picker-hover';
   shadow.appendChild(hoverBox);
 
   const hud = doc.createElement('div');
-  hud.className = 'jst-picker-hud';
+  hud.className = 'rfi-picker-hud';
   hud.setAttribute('role', 'status');
   hud.setAttribute('aria-live', 'polite');
 
   const dot = doc.createElement('span');
-  dot.className = 'jst-picker-dot';
+  dot.className = 'rfi-picker-dot';
   dot.setAttribute('aria-hidden', 'true');
 
   const copy = doc.createElement('span');
-  copy.className = 'jst-picker-copy';
+  copy.className = 'rfi-picker-copy';
   const displayHost = hostname || 'this site';
   copy.appendChild(
     doc.createTextNode('Click any text box to always focus it on '),
   );
   const hostSpan = doc.createElement('span');
-  hostSpan.className = 'jst-picker-host';
+  hostSpan.className = 'rfi-picker-host';
   hostSpan.textContent = displayHost;
   copy.appendChild(hostSpan);
 
   const hint = doc.createElement('span');
-  hint.className = 'jst-picker-hint';
+  hint.className = 'rfi-picker-hint';
   hint.textContent = '\u00b7 Press Esc to cancel';
 
   const cancelBtn = doc.createElement('button');
   cancelBtn.type = 'button';
-  cancelBtn.className = 'jst-picker-cancel';
+  cancelBtn.className = 'rfi-picker-cancel';
   cancelBtn.textContent = 'Cancel';
 
   hud.appendChild(dot);

@@ -68,7 +68,7 @@ async function runBuild() {
         input: resolve(ROOT, 'src/content/index.ts'),
         output: {
           format: 'iife',
-          name: 'JustStartTypingContent',
+          name: 'ReadyForInputContent',
           entryFileNames: 'content.js',
           inlineDynamicImports: true,
         },
@@ -91,7 +91,7 @@ async function runBuild() {
         input: resolve(ROOT, 'src/bridge/spa-bridge.ts'),
         output: {
           format: 'iife',
-          name: 'JustStartTypingBridge',
+          name: 'ReadyForInputBridge',
           entryFileNames: 'bridge.js',
           inlineDynamicImports: true,
         },

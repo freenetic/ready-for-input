@@ -158,7 +158,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
       await setHostPaused('initial.example', true);
       expect(await getStorageBackendStatus()).toEqual({ backend: 'sync' });
 
-      // Exceed SAFE_ITEM_BYTES (7600 B) on jst_paused_v1
+      // Exceed SAFE_ITEM_BYTES (7600 B) on rfi_paused_v1
       const manyHosts = Array.from(
         { length: 420 },
         (_, i) => `host-${String(i).padStart(4, '0')}.example.com`,
@@ -444,7 +444,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
 
       const badImportPaused = parseImportJson(
         JSON.stringify({
-          app: 'just-start-typing',
+          app: 'ready-for-input',
           schemaVersion: 1,
           config: DEFAULT_CONFIG,
           pausedHosts: ['__proto__', 'constructor'],
@@ -454,7 +454,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
       expect(badImportPaused.ok).toBe(false);
 
       const badImportOverrides = parseImportJson(
-        '{"app":"just-start-typing","schemaVersion":1,"config":' +
+        '{"app":"ready-for-input","schemaVersion":1,"config":' +
           JSON.stringify(DEFAULT_CONFIG) +
           ',"pausedHosts":[],"customSelectors":{"__proto__":"#evil","constructor":"#ctor"}}',
       );
@@ -491,7 +491,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
 
       const exported = exportSettings(bundle);
       const parsedObj = JSON.parse(exported);
-      expect(parsedObj.app).toBe('just-start-typing');
+      expect(parsedObj.app).toBe('ready-for-input');
       expect(parsedObj.schemaVersion).toBe(1);
 
       const imported = parseImportJson(exported);
@@ -510,7 +510,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
 
       const legacyRes = parseImportJson(
         JSON.stringify({
-          app: 'just-start-typing',
+          app: 'ready-for-input',
           schemaVersion: 1,
           config: legacyConfig,
           pausedHosts: [],
@@ -524,7 +524,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
 
       const invalidFreqRes = parseImportJson(
         JSON.stringify({
-          app: 'just-start-typing',
+          app: 'ready-for-input',
           schemaVersion: 1,
           config: { ...DEFAULT_CONFIG, focusFrequency: 'invalid_mode' },
           pausedHosts: [],
@@ -539,7 +539,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
 
     it('warns and coerces siteMode=allowlist to blocklist on import', () => {
       const raw = JSON.stringify({
-        app: 'just-start-typing',
+        app: 'ready-for-input',
         schemaVersion: 1,
         config: { ...DEFAULT_CONFIG, siteMode: 'allowlist' },
         pausedHosts: [],
@@ -560,7 +560,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
       expect(parseImportJson('[]')).toMatchObject({ ok: false });
 
       const oversized = JSON.stringify({
-        app: 'just-start-typing',
+        app: 'ready-for-input',
         schemaVersion: 1,
         config: DEFAULT_CONFIG,
         pausedHosts: ['a'.repeat(MAX_IMPORT_BYTES + 100)],
@@ -586,7 +586,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
       expect(
         parseImportJson(
           JSON.stringify({
-            app: 'just-start-typing',
+            app: 'ready-for-input',
             schemaVersion: 2,
             config: DEFAULT_CONFIG,
             pausedHosts: [],
@@ -598,7 +598,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
       expect(
         parseImportJson(
           JSON.stringify({
-            app: 'just-start-typing',
+            app: 'ready-for-input',
             schemaVersion: 1,
             config: DEFAULT_CONFIG,
             pausedHosts: ['chrome://settings'],
@@ -610,7 +610,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
       expect(
         parseImportJson(
           JSON.stringify({
-            app: 'just-start-typing',
+            app: 'ready-for-input',
             schemaVersion: 1,
             config: DEFAULT_CONFIG,
             pausedHosts: [],
@@ -622,7 +622,7 @@ describe('storage schema, normalization, quota fallback & export/import', () => 
       expect(
         parseImportJson(
           JSON.stringify({
-            app: 'just-start-typing',
+            app: 'ready-for-input',
             schemaVersion: 1,
             config: DEFAULT_CONFIG,
             pausedHosts: [],

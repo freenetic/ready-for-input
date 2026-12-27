@@ -39,19 +39,19 @@ export interface TabLoadClaimResponse {
 }
 
 export type RuntimeMessage =
-  | { type: 'jst:status-update'; status: FocusStatus }
-  | { type: 'jst:get-status' }
-  | { type: 'jst:refocus-now'; bypassInteractionGuard?: boolean }
-  | { type: 'jst:start-picker' }
-  | { type: 'jst:cancel-picker' }
-  | { type: 'jst:clear-override'; hostname: string }
+  | { type: 'rfi:status-update'; status: FocusStatus }
+  | { type: 'rfi:get-status' }
+  | { type: 'rfi:refocus-now'; bypassInteractionGuard?: boolean }
+  | { type: 'rfi:start-picker' }
+  | { type: 'rfi:cancel-picker' }
+  | { type: 'rfi:clear-override'; hostname: string }
   | {
-      type: 'jst:claim-tab-load';
+      type: 'rfi:claim-tab-load';
       hostname: string;
       frequency: FocusFrequency;
       isBackForward?: boolean;
     }
-  | { type: 'jst:reset-tab-visit'; tabId?: number };
+  | { type: 'rfi:reset-tab-visit'; tabId?: number };
 
 export function formatStatusMessage(
   code: FocusStatusCode,
@@ -105,11 +105,11 @@ export function isRuntimeMessage(value: unknown): value is RuntimeMessage {
   }
 
   switch (msg.type) {
-    case 'jst:get-status':
-    case 'jst:start-picker':
-    case 'jst:cancel-picker':
+    case 'rfi:get-status':
+    case 'rfi:start-picker':
+    case 'rfi:cancel-picker':
       return true;
-    case 'jst:refocus-now':
+    case 'rfi:refocus-now':
       return (
         !('bypassInteractionGuard' in msg) ||
         typeof (msg as { bypassInteractionGuard?: unknown })
@@ -117,9 +117,9 @@ export function isRuntimeMessage(value: unknown): value is RuntimeMessage {
         (msg as { bypassInteractionGuard?: unknown }).bypassInteractionGuard ===
           undefined
       );
-    case 'jst:clear-override':
+    case 'rfi:clear-override':
       return typeof (msg as { hostname?: unknown }).hostname === 'string';
-    case 'jst:claim-tab-load': {
+    case 'rfi:claim-tab-load': {
       const claim = msg as {
         hostname?: unknown;
         frequency?: unknown;
@@ -133,7 +133,7 @@ export function isRuntimeMessage(value: unknown): value is RuntimeMessage {
           typeof claim.isBackForward === 'boolean')
       );
     }
-    case 'jst:reset-tab-visit': {
+    case 'rfi:reset-tab-visit': {
       const reset = msg as { tabId?: unknown };
       return (
         reset.tabId === undefined ||
@@ -142,7 +142,7 @@ export function isRuntimeMessage(value: unknown): value is RuntimeMessage {
           reset.tabId >= 0)
       );
     }
-    case 'jst:status-update': {
+    case 'rfi:status-update': {
       const status = (msg as { status?: unknown }).status;
       return Boolean(
         status &&
