@@ -16,34 +16,26 @@ Ready-to-submit store listing copy, single-purpose statement, and Manifest V3 pe
 
 ## Detailed Description
 
-Stop reaching for the mouse every time a page loads. Ready for Input automatically puts your cursor in the main search bar, filter box, or AI prompt box as soon as a page opens—so you can type or dictate immediately.
+Ready for Input automatically places your cursor in the main text box when a page opens, so you can type or dictate immediately without reaching for the mouse.
 
-Whether you open a store, documentation site, search engine, or AI assistant, Ready for Input finds the right input cleanly and stays out of your way everywhere else.
+### Key features
 
-### What Ready for Input Does
+- **Instant focus on arrival:** Moves focus to the primary search, filter, or prompt input when you first open a website in a tab, without scrolling the page.
+- **Quiet while you browse:** Focuses once per site by default so clicking between results or subpages never interrupts you. You can switch between first page per site, first page per tab, or every page load in Settings.
+- **Handles dynamic pages:** Briefly waits for inputs that finish loading after the page opens, including inputs inside shadow DOM components.
+- **Full keyboard control:** Press `Escape` to leave the box at any time, or press `Alt+Shift+S` (customizable in browser shortcuts) to jump back into the main input on demand.
+- **Pin a custom box:** Use **Pick box on this site** in the popup to remember a specific text field for any website.
 
-- **Start right away:** Moves keyboard focus straight to the primary search, filter, or AI prompt box when you first open a site in a tab—ready for typing or voice dictation without scrolling the page.
-- **Stays out of your way as you browse:** Focuses once on initial site entry by default so clicking through search results or product pages never steals focus (configurable in Settings to *First page per site*, *First page per tab only*, or *Every page load*).
-- **Works on modern dynamic websites:** Waits briefly for slow-loading inputs to appear, reaches inside embedded page components, and optionally re-focuses on single-page app navigations in *Every page load* mode.
-- **Press `Esc` to step back:** Need page-level keyboard shortcuts instead? Press `Escape` to leave the box cleanly.
-- **Jump back anytime:** Press `Alt+Shift+S` (customizable in browser shortcuts) to focus the best search or prompt box whenever you need it.
-- **Pin any box in two clicks:** If a niche site uses an unusual layout, click **Pick box on this site** in the popup and click the text box you want Ready for Input to remember for that domain.
+### Built-in safety checks
 
-### Built-In Safety Guards (Never Steals Focus)
+- **Leaves sensitive forms alone:** Never auto-focuses password, sign-in, verification code, checkout, newsletter, or comment fields.
+- **Protects media playback and web apps:** Automatically stands down on active video players, online document editors, and canvas-based web apps so their keyboard shortcuts keep working.
+- **Respects your actions:** Cancels immediately if you already clicked, typed, scrolled, switched tabs, or have a modal dialog open. Only focuses visible text boxes and never clicks collapsed icon buttons.
 
-Ready for Input is engineered to never interrupt you or land on the wrong field:
+### Privacy
 
-- **Skips sensitive and unrelated forms:** Password, login, two-factor/OTP, payment/checkout, newsletter signup, and comment boxes are never auto-focused.
-- **Never interrupts video playback:** Skips active video player pages (such as YouTube `/watch` and `/shorts`, Twitch channels, Netflix, and large visible video players) so `Space`, `k`, and `f` playback shortcuts keep working.
-- **Skips web editors and canvases:** Automatically stands down on tools like Google Docs, Figma, Notion, Miro, Canva, and VS Code Web.
-- **Respects your hands:** If you already clicked, typed, scrolled down, switched to another tab, or opened a popup dialog, Ready for Input cancels immediately.
-- **Never opens collapsed menus:** Ready for Input only focuses visible text boxes—it never clicks hidden magnifying-glass icon buttons.
-
-### Privacy-First by Design
-
-- **Zero data collection:** No analytics, no telemetry, no user accounts, and no ads.
-- **100% offline inside your browser:** Ready for Input makes zero remote network requests.
-- **Local & Chrome Sync storage only:** Your preferences, paused domains, and custom pinned boxes stay in your browser's built-in storage (with JSON export and import on the Options page).
+- Works 100% locally inside your browser with zero remote network requests, zero analytics, and no user accounts.
+- Preferences, paused domains, and pinned selectors are saved only in your browser's built-in storage, with local JSON export and import in Settings.
 
 ---
 
