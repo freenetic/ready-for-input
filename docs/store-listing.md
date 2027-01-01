@@ -7,6 +7,8 @@ Ready-to-submit store listing copy, single-purpose statement, and Manifest V3 pe
 ## Store Metadata
 
 - **Extension Name:** Ready for Input — Auto-Focus Search & Inputs *(manifest display name: `Ready for Input`)*
+- **Chrome Web Store URL:** https://chromewebstore.google.com/detail/ready-for-input/bhddgdgenfimdebekachgopckbpdbcmk
+- **Extension ID:** `bhddgdgenfimdebekachgopckbpdbcmk`
 - **Category:** Productivity
 - **Pricing:** Free
 - **Short Description (max 132 chars):**

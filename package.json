@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "description": "Privacy-first Chromium MV3 extension that automatically focuses the primary search, filter, or AI prompt box on page load.",
+  "homepage": "https://chromewebstore.google.com/detail/ready-for-input/bhddgdgenfimdebekachgopckbpdbcmk",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/freenetic/ready-for-input.git"
+  },
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

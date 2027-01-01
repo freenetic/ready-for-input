@@ -5,6 +5,12 @@
 - **Zero telemetry, zero accounts, zero remote network calls.** All settings live locally in `chrome.storage.sync` with automatic `chrome.storage.local` fallback.
 - **Minimal MV3 permissions:** `["storage", "activeTab"]` only. Never add `"tabs"`, `"webNavigation"`, `"scripting"`, `<all_urls>`, or `web_accessible_resources`.
 
+## Distribution & Project Links
+- **Chrome Web Store:** https://chromewebstore.google.com/detail/ready-for-input/bhddgdgenfimdebekachgopckbpdbcmk
+- **Chrome Web Store Extension ID:** `bhddgdgenfimdebekachgopckbpdbcmk`
+- **GitHub Repository:** https://github.com/freenetic/ready-for-input
+- **Local Workspace:** `C:\Projects\ReadyForInput`
+
 ## Tech Stack
 - **Language & UI:** TypeScript 5 (`strict: true`), Preact (`jsxImportSource: "preact"`), handcrafted Semantic CSS with CSS custom properties (`prefers-color-scheme`).
 - **Build & Packaging:** Vite 6 multi-pass build (`scripts/build.mjs`), pure Node deterministic PNG icons (`scripts/generate-icons.mjs`), pure JS CWS packager (`scripts/package.mjs`).
